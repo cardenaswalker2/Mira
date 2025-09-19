@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Detalles de la Clínica'}">Detalles de Clínica</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos específicos para la página de detalles */
+        .profile-header {
+            padding: 2.5rem;
+            background-color: var(--bg-light);
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .profile-header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+        }
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        .rating-summary .stars {
+            color: #f0ad4e; /* Amarillo/naranja para estrellas */
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2.5rem;
+        }
+        .clinic-info-card, .clinic-reviews-card {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-md);
+        }
+        .clinic-info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .clinic-info-card li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+        .clinic-info-card .icon {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            margin-top: 4px;
+        }
+        .review-card {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+        }
+        .review-card:first-child { padding-top: 0; }
+        .review-card:last-child { border-bottom: none; padding-bottom: 0; }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .review-header .author { font-weight: bold; }
+        .review-header .stars { color: #f0ad4e; }
+        .review-card .comment { color: var(--text-body); }
+        .review-card .date { font-size: 0.8em; color: var(--text-muted); margin-top: 0.5rem; }
+
+        @media (max-width: 992px) {
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+    
+    <div class="container">
+        <div class="profile-header">
+            <h1 th:text="${clinica.nombre}">Nombre de la Clínica</h1>
+            <div class="rating-summary">
+                <span class="stars">
+                    <!-- Bucle para mostrar estrellas llenas -->
+                    <i th:each="i : ${#numbers.sequence(1, #numbers.floor(calificacionPromedio))}" class="fas fa-star"></i>
+                    <!-- Lógica para mostrar media estrella -->
+                    <i th:if="${calificacionPromedio - #numbers.floor(calificacionPromedio) >= 0.5}" class="fas fa-star-half-alt"></i>
+                    <!-- Bucle para mostrar estrellas vacías -->
+                    <i th:each="i : ${#numbers.sequence(1, 5 - #numbers.round(calificacionPromedio))}" class="far fa-star"></i>
+                </span>
+                <strong><span th:text="${#numbers.formatDecimal(calificacionPromedio, 1, 1)}"></span> / 5</strong>
+                <span>(<span th:text="${#lists.size(resenas)}"></span> opiniones)</span>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+            <!-- Columna Izquierda: Información de Contacto y Servicios -->
+            <div class="clinic-info-card">
+                <h3>Información</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt icon"></i> <span th:text="${clinica.direccion ?: 'No especificada'}"></span></li>
+                    <li><i class="fas fa-phone-alt icon"></i> <span th:text="${clinica.telefono ?: 'No especificado'}"></span></li>
+                    <li><i class="far fa-clock icon"></i> <span th:text="${clinica.horarioAtencion ?: 'No especificado'}"></span></li>
+                </ul>
+
+                <hr>
+                
+                <h3>Servicios Ofrecidos</h3>
+                <div th:if="${#lists.isEmpty(clinica.serviciosOfrecidos)}" class="info-message">
+                    No hay servicios especificados.
+                </div>
+                <ul th:unless="${#lists.isEmpty(clinica.serviciosOfrecidos)}">
+                    <li th:each="servicio : ${clinica.serviciosOfrecidos}">
+                        <i class="fas fa-check-circle icon" style="color: var(--color-success);"></i>
+                        <span th:text="${servicio}"></span>
+                    </li>
+                </ul>
+
+                <a th:href="@{/login}" class="button" style="width: 100%; margin-top: 2rem;">
+                    <i class="far fa-calendar-plus"></i> Solicitar Cita
+                </a>
+            </div>
+
+            <!-- Columna Derecha: Reseñas de Usuarios -->
+            <div class="clinic-reviews-card">
+                <h3>Opiniones de Usuarios</h3>
+                <div th:if="${#lists.isEmpty(resenas)}" class="info-message">
+                    Esta clínica aún no tiene opiniones. ¡Sé el primero en dejar una!
+                </div>
+                <div th:unless="${#lists.isEmpty(resenas)}">
+                    <div th:each="resena : ${resenas}" class="review-card">
+                        <div class="review-header">
+                            <span class="author" th:text="${resena.nombreUsuario}"></span>
+                            <span class="stars">
+                                <i th:each="i : ${#numbers.sequence(1, resena.calificacion)}" class="fas fa-star"></i>
+                                <i th:each="i : ${#numbers.sequence(1, 5 - resena.calificacion)}" class="far fa-star"></i>
+                            </span>
+                        </div>
+                        <p class="comment" th:text="${resena.comentario}"></p>
+                        <p class="date" th:text="'Opinión del ' + ${#temporals.format(resena.fecha, 'dd/MM/yyyy')}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

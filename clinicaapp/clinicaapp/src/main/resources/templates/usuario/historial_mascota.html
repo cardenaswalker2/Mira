@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Historial Clínico'}">Historial Clínico</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* Estilos específicos para la página de Historial Clínico */
+        .pet-summary-card {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background-color: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 2.5rem;
+        }
+        .pet-summary-card .pet-icon {
+            font-size: 4rem;
+            color: var(--c-primary);
+        }
+        .pet-summary-card h3 { margin: 0; font-size: 1.5rem; }
+        .pet-summary-card p { margin: 0; color: var(--text-muted); }
+        
+        .timeline {
+            position: relative;
+            padding: 0;
+            list-style: none;
+        }
+        .timeline:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 40px;
+            width: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+        .timeline-icon {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--c-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 1;
+        }
+        .timeline-content {
+            margin-left: 85px;
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-md);
+        }
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .timeline-header h4 { margin: 0; font-size: 1.2rem; }
+        .timeline-body p { margin-bottom: 0.5rem; }
+        .timeline-body strong { color: var(--text-dark); }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2 th:text="'Historial Clínico de ' + ${mascota.nombre}"></h2>
+                <a th:href="@{/usuario/mascotas}" class="button button-secondary"><i class="fas fa-arrow-left"></i> Volver</a>
+            </div>
+
+            <!-- TARJETA RESUMEN DE LA MASCOTA -->
+            <div class="pet-summary-card">
+                <div class="pet-icon">
+                    <i th:class="${mascota.especie != null and #strings.equalsIgnoreCase(mascota.especie, 'Perro')} ? 'fas fa-dog' : 'fas fa-cat'"></i>
+                </div>
+                <div>
+                    <h3 th:text="${mascota.nombre}"></h3>
+                    <p th:text="${mascota.especie} + ' - ' + ${mascota.raza}"></p>
+                    <p th:if="${mascota.fechaNacimiento != null}"
+                       th:text="'Fecha de Nacimiento: ' + ${#temporals.format(mascota.fechaNacimiento, 'dd MMMM yyyy')}"></p>
+                </div>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(visitas)}" class="info-message">
+                <p>Esta mascota aún no tiene visitas registradas en su historial.</p>
+            </div>
+
+            <!-- LÍNEA DE TIEMPO DE VISITAS -->
+            <ul class="timeline" th:unless="${#lists.isEmpty(visitas)}">
+                <li th:each="visita : ${visitas}" class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-notes-medical"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h4>Visita del <span th:text="${#temporals.format(visita.fechaVisita, 'dd MMMM yyyy')}"></span></h4>
+                            <div class="actions" style="display: flex; gap: 10px;">
+                                <a th:href="@{/usuario/visita/{id}/ver-pdf(id=${visita.id})}" class="button button-secondary button-small" target="_blank"><i class="fas fa-eye"></i> Ver PDF</a>
+                                <a th:href="@{/usuario/visita/{id}/pdf(id=${visita.id})}" class="button button-small"><i class="fas fa-download"></i> Descargar</a>
+                                <a th:href="@{/usuario/visita/{id}/enviar-correo(id=${visita.id})}" class="button button-small"><i class="fas fa-paper-plane"></i> Enviar</a>
+                            </div>
+                        </div>
+                        <div class="timeline-body">
+                            <p><strong>Motivo de la Consulta:</strong> <span th:text="${visita.motivoConsulta ?: '-'}"></span></p>
+                            <p><strong>Diagnóstico:</strong> <span th:text="${visita.diagnostico ?: '-'}"></span></p>
+                            <p><strong>Tratamiento:</strong> <span th:text="${visita.tratamientoRealizado ?: '-'}"></span></p>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

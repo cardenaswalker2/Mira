@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Gestionar Recordatorios'}">Gestionar Recordatorios</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .page-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr; /* Columna del form más pequeña */
+            gap: 2.5rem;
+        }
+        .form-container {
+            padding: 2rem;
+            background: #f9fafb;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        @media (max-width: 992px) {
+            .page-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-bell"></i> Recordatorios para <span th:text="${mascota.nombre}"></span></h2>
+                <a th:href="@{/usuario/mascotas}" class="button button-secondary">Volver a Mis Mascotas</a>
+            </div>
+            
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="error-message" th:text="${mensajeError}"></div>
+            
+            <div class="info-message">
+                <i class="fas fa-info-circle" style="margin-right: 10px;"></i>
+                <span>Registra aquí las vacunas, desparasitaciones y otros tratamientos importantes para recibir notificaciones automáticas por correo antes de su vencimiento.</span>
+            </div>
+
+            <div class="page-grid" style="margin-top: 2rem;">
+                <!-- Columna 1: Formulario para Añadir Recordatorio -->
+                <div class="form-container">
+                    <h4>Añadir Nuevo Recordatorio</h4>
+                    <form th:action="@{/usuario/recordatorio/guardar}" th:object="${nuevoRecordatorio}" method="post">
+                        <input type="hidden" name="mascotaId" th:value="${mascota.id}" />
+                        
+                        <div class="form-group">
+                            <label for="tipo">Tipo de Recordatorio</label>
+                            <select id="tipo" th:field="*{tipo}" class="form-control" required>
+                                <option value="Vacuna">Vacuna</option>
+                                <option value="Desparasitación">Desparasitación</option>
+                                <option value="Tratamiento Periódico">Tratamiento Periódico</option>
+                                <option value="Chequeo General">Chequeo General</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nombreProducto">Nombre o Descripción</label>
+                            <input type="text" id="nombreProducto" th:field="*{nombreProducto}" class="form-control" placeholder="Ej: Vacuna Quíntuple" required/>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaAplicacion">Fecha de Aplicación</label>
+                            <input type="date" id="fechaAplicacion" th:field="*{fechaAplicacion}" class="form-control" required/>
+                        </div>
+                         <div class="form-group">
+                            <label for="fechaProximoRecordatorio">Fecha del Próximo Recordatorio</label>
+                            <input type="date" id="fechaProximoRecordatorio" th:field="*{fechaProximoRecordatorio}" class="form-control" required/>
+                        </div>
+                        
+                        <button type="submit" class="button" style="width: 100%;">Guardar Recordatorio</button>
+                    </form>
+                </div>
+
+                <!-- Columna 2: Tabla con Recordatorios Existentes -->
+                <div>
+                    <h4>Recordatorios Guardados</h4>
+                    <div th:if="${#lists.isEmpty(recordatorios)}" class="info-message">
+                        <p>Esta mascota no tiene recordatorios guardados.</p>
+                    </div>
+                    <table th:unless="${#lists.isEmpty(recordatorios)}">
+                         <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th>Última Aplicación</th>
+                                <th>Próximo Recordatorio</th>
+                                <!--<th>Acciones</th>-->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rec : ${recordatorios}">
+                                <td data-label="Tipo:" th:text="${rec.tipo}"></td>
+                                <td data-label="Producto:" th:text="${rec.nombreProducto}"></td>
+                                <td data-label="Aplicado:" th:text="${#temporals.format(rec.fechaAplicacion, 'dd/MM/yyyy')}"></td>
+                                <td data-label="Próximo:" th:text="${#temporals.format(rec.fechaProximoRecordatorio, 'dd/MM/yyyy')}" style="font-weight: bold;"></td>
+                                <!--
+                                <td data-label="Acciones:" class="actions">
+                                    // Futuro: Botones para editar o eliminar recordatorios
+                                </td>
+                                -->
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

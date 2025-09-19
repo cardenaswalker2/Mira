@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Este fragmento contiene los metas y links comunes para todas las páginas -->
+<head th:fragment="header-metas">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de la aplicación -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ================================================================ -->
+    <!-- NAVEGACIÓN PRINCIPAL INTELIGENTE CON LÓGICA DE ROLES             -->
+    <!-- ================================================================ -->
+    <header class="site-header" th:fragment="navbar" role="banner">
+        <div class="container header-container">
+            <div class="branding-logo">
+                <a th:href="@{/}" style="display: flex; align-items: center; text-decoration: none;">
+                    <!-- Puedes añadir un logo si quieres -->
+                    <!-- <img th:src="@{/img/logo.png}" alt="Logo de ClínicaApp" class="logo-img" /> -->
+                    <div class="site-title-group">
+                        <p class="site-title"><span style="color: var(--color-primary);">Clínica</span>App</p>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="main-navigation" role="navigation" aria-label="Navegación principal">
+                <button class="menu-toggle" aria-expanded="false" aria-controls="primary-menu">
+                    <span class="sr-only">Abrir menú</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                
+                <ul id="primary-menu" class="nav-menu">
+                    <!-- ENLACES PÚBLICOS (Visibles para todos) -->
+                    <li><a th:href="@{/}" class="nav-link">Inicio</a></li>
+                    <li><a th:href="@{/buscar}" class="nav-link">Buscar Clínicas</a></li>
+                    <li><a th:href="@{/oficina-virtual}" class="nav-link">Oficina Virtual</a></li>
+
+                    <!-- ENLACES PARA INVITADOS (NO AUTENTICADOS) -->
+                    <li sec:authorize="isAnonymous()"><a th:href="@{/login}" class="nav-link">Iniciar Sesión</a></li>
+                    <li sec:authorize="isAnonymous()"><a th:href="@{/registro}" class="nav-link button" style="padding: 0.6rem 1.2rem; margin-left: 10px;">Crear Cuenta</a></li>
+
+                    <!-- MENÚ DESPLEGABLE PARA USUARIOS AUTENTICADOS -->
+                    <li sec:authorize="isAuthenticated()" class="dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-user-circle"></i> 
+                            Mi Cuenta <i class="fas fa-chevron-down" style="font-size: 0.7em;"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <!-- Opciones para ROL USER -->
+                            <li sec:authorize="hasRole('USER')"><a th:href="@{/usuario/dashboard}">Mi Panel</a></li>
+                            <li sec:authorize="hasRole('USER')"><a th:href="@{/usuario/citas}">Mis Citas</a></li>
+                            <li sec:authorize="hasRole('USER')"><a th:href="@{/usuario/mascotas}">Mis Mascotas</a></li>
+                            <li sec:authorize="hasRole('USER')"><a th:href="@{/usuario/pagos}">Mis Pagos</a></li>
+                            
+                            <!-- Opciones para ROL RECEPCIONISTA -->
+                            <li sec:authorize="hasRole('RECEPCIONISTA')"><a th:href="@{/recepcion/dashboard}">Panel de Recepción</a></li>
+
+                            <!-- Opciones para ROL ADMIN -->
+                            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/dashboard}">Panel de Administración</a></li>
+                            
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" style="margin:0;">
+                                    <button type="submit" class="button-link-logout nav-link" style="width:100%; text-align:left;">
+                                        <i class="fas fa-sign-out-alt"></i> Salir
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Estilos necesarios para el menú desplegable -->
+    <style>
+        .dropdown { position: relative; }
+        .dropdown-toggle:hover + .dropdown-menu,
+        .dropdown-menu:hover {
+            display: block;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--bg-white);
+            box-shadow: var(--box-shadow-lg);
+            border-radius: var(--border-radius);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            z-index: 1000;
+            list-style: none;
+        }
+        .dropdown-menu li a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .dropdown-menu li a:hover {
+            background-color: var(--color-secondary);
+        }
+        .dropdown-divider {
+            height: 1px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+            background-color: var(--border-color);
+        }
+    </style>
+
+</body>
+</html>

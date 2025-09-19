@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle ?: 'Realizar Pago'}">Realizar Pago</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Script principal de Stripe -->
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <style>
+        /* Estilos específicos para la página de checkout */
+        body.checkout-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            background-color: var(--bg-light);
+        }
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 800px;
+            width: 100%;
+            background-color: var(--bg-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+            overflow: hidden;
+        }
+        .summary-panel {
+            padding: 2.5rem;
+            background-color: #f6f9fc;
+        }
+        .summary-panel h2 {
+            margin-bottom: 2rem;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .summary-total {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .payment-panel {
+            padding: 2.5rem;
+        }
+        #payment-element {
+            margin-bottom: 1.5rem;
+        }
+        #submit {
+            width: 100%;
+        }
+        .spinner, .hidden { display: none; }
+
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="checkout-page">
+
+    <div class="checkout-container">
+        <!-- Columna Izquierda: Resumen del Pago -->
+        <div class="summary-panel">
+            <h2>Resumen de tu Compra</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Estás pagando por los servicios recibidos en la visita clínica.</p>
+            
+            <div class="summary-item" th:each="item : ${visita.items}">
+                <span th:text="${item.nombreServicio} + ' (x' + ${item.cantidad} + ')'"></span>
+                <span th:text="'$' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}"></span>
+            </div>
+
+            <div class="summary-item summary-total">
+                <span>Total a Pagar:</span>
+                <span th:text="'$' + ${#numbers.formatDecimal(visita.totalPagado, 1, 2)}"></span>
+            </div>
+
+            <div class="info-message" style="margin-top: 2rem;">
+                <i class="fas fa-lock" style="margin-right: 10px;"></i>
+                Pago seguro y encriptado procesado por Stripe.
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario de Pago de Stripe -->
+        <div class="payment-panel">
+            <h4>Introduce tus datos de pago</h4>
+            <form id="payment-form"
+                  th:data-stripe-key="${stripePublicKey}"
+                  th:data-client-secret="${clientSecret}"
+                  th:data-visita-id="${visita.id}">
+                
+                <!-- El Elemento de Pago de Stripe se inyectará aquí -->
+                <div id="payment-element"></div>
+                
+                <button id="submit" class="button">
+                    <div class="spinner" id="spinner"></div>
+                    <span id="button-text">Pagar Ahora</span>
+                </button>
+                
+                <!-- Para mostrar mensajes de error del pago -->
+                <div id="payment-message" class="error-message hidden" style="margin-top: 15px;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const paymentForm = document.getElementById('payment-form');
+        const stripePublicKey = paymentForm.getAttribute('data-stripe-key');
+        const clientSecret = paymentForm.getAttribute('data-client-secret');
+        const visitaId = paymentForm.getAttribute('data-visita-id');
+        
+        if (!stripePublicKey || !clientSecret) {
+            console.error("Claves de Stripe no encontradas. No se puede iniciar el pago.");
+            document.getElementById('payment-message').textContent = "Error de configuración de pago. Por favor, contacta a soporte.";
+            document.getElementById('payment-message').classList.remove('hidden');
+            return;
+        }
+
+        const stripe = Stripe(stripePublicKey);
+        
+        const options = { clientSecret: clientSecret, appearance: { theme: 'stripe' } };
+        const elements = stripe.elements(options);
+        const paymentElement = elements.create('payment');
+        paymentElement.mount('#payment-element');
+
+        paymentForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            setLoading(true);
+
+            const { error } = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                    return_url: `${window.location.origin}/pago-exitoso?visita_id=${visitaId}`
+                }
+            });
+
+            if (error) {
+                const messageContainer = document.querySelector('#payment-message');
+                messageContainer.textContent = error.type === "card_error" || error.type === "validation_error" ? error.message : "Ocurrió un error inesperado.";
+                messageContainer.classList.remove('hidden');
+            }
+            setLoading(false);
+        });
+
+        function setLoading(isLoading) {
+            const submitButton = document.querySelector("#submit");
+            if (isLoading) {
+                submitButton.disabled = true;
+                document.querySelector("#spinner").classList.remove("hidden");
+                document.querySelector("#button-text").classList.add("hidden");
+            } else {
+                submitButton.disabled = false;
+                document.querySelector("#spinner").classList.add("hidden");
+                document.querySelector("#button-text").classList.remove("hidden");
+            }
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Buscar Clínicas'}">Buscar Clínicas</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- CSS de Leaflet para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    
+    <style>
+        .search-header {
+            padding: 4rem 0;
+            background-color: var(--bg-light);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .search-box-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+        }
+        .search-box {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+        }
+        .search-box input { flex-grow: 1; border: none; padding: 1rem 1.2rem; font-size: 1rem; }
+        .search-box input:focus { outline: none; }
+        .search-box button { border-radius: 0 var(--border-radius) var(--border-radius) 0; }
+        
+        .sort-link { color: inherit; text-decoration: none; font-weight: bold; }
+        .sort-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="search-header">
+        <div class="container" style="text-align: center; padding: 0 1rem;">
+            <h2>Encuentra la mejor atención para tu mascota</h2>
+            <p class="subtitle" style="max-width: 600px; margin: 1rem auto 2rem auto;">Busca por nombre, explora el mapa o filtra por los servicios que necesitas.</p>
+            <div class="search-box-wrapper">
+                <form th:action="@{/buscar}" method="get" class="search-box">
+                    <input type="text" name="keyword" th:value="${keyword ?: ''}" placeholder="Buscar clínica por nombre...">
+                    <button type="submit" class="button">Buscar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="main-content" style="background: none; box-shadow: none; padding: 0;">
+            
+            <div id="map" style="height: 450px; width: 100%; border-radius: 8px; margin-bottom: 2.5rem; border: 1px solid #ddd;"></div>
+
+            <div class="dashboard-header">
+                <h3>Resultados de la Búsqueda</h3>
+            </div>
+            
+            <div th:if="${paginaClinicas == null or paginaClinicas.isEmpty()}" class="info-message">
+                <p>No se encontraron clínicas. Prueba a buscar con otro nombre o <a th:href="@{/buscar}">limpia la búsqueda</a> para ver todas.</p>
+            </div>
+
+            <table th:if="${paginaClinicas != null and !paginaClinicas.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>
+                            <a class="sort-link" th:href="@{/buscar(size=${paginaClinicas.size}, keyword=${keyword ?: ''}, sort='nombre,' + ${reverseSortDir ?: 'asc'})}">
+                                Nombre <i th:if="${sortField == 'nombre'}" class="fas" th:classappend="${sortDir == 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"></i>
+                            </a>
+                        </th>
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="clinica : ${paginaClinicas.content}">
+                        <td>
+                            <a th:href="@{/clinica/detalle/{id}(id=${clinica.id})}" th:text="${clinica.nombre}" style="font-weight: 600;"></a>
+                        </td>
+                        <td th:text="${clinica.direccion ?: '-'}"></td>
+                        <td th:text="${clinica.telefono ?: '-'}"></td>
+                        <td class="actions">
+                            <a th:href="@{/registro}" class="button button-small">Solicitar Cita</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div th:if="${paginaClinicas != null and paginaClinicas.totalPages > 1}" class="pagination-controls" style="text-align: center; margin-top: 2.5rem; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                <a th:if="${paginaClinicas.hasPrevious()}"
+                   th:href="@{/buscar(page=${paginaClinicas.number - 1}, size=${paginaClinicas.size}, keyword=${keyword ?: ''}, sort=(${sortField ?: 'nombre'} + ',' + ${sortDir ?: 'asc'}))}"
+                   class="button button-secondary button-small">&laquo;</a>
+                
+                <span th:each="i: ${#numbers.sequence(0, paginaClinicas.totalPages - 1)}">
+                    <a th:if="${paginaClinicas.number != i}"
+                       th:href="@{/buscar(page=${i}, size=${paginaClinicas.size}, keyword=${keyword ?: ''}, sort=(${sortField ?: 'nombre'} + ',' + ${sortDir ?: 'asc'}))}"
+                       class="button button-secondary button-small" th:text="${i + 1}"></a>
+                    <span th:if="${paginaClinicas.number == i}" class="button button-small" style="background-color:#5E72E4; color:white; cursor:default;" th:text="${i + 1}"></span>
+                </span>
+
+                <a th:if="${paginaClinicas.hasNext()}"
+                   th:href="@{/buscar(page=${paginaClinicas.number + 1}, size=${paginaClinicas.size}, keyword=${keyword ?: ''}, sort=(${sortField ?: 'nombre'} + ',' + ${sortDir ?: 'asc'}))}"
+                   class="button button-secondary button-small">&raquo;</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script id="clinicas-data" type="application/json" th:text="${T(com.fasterxml.jackson.databind.ObjectMapper).newInstance().writeValueAsString(paginaClinicas.content)}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const map = L.map('map').setView([10.3910, -75.4794], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            const clinicasDataElement = document.getElementById('clinicas-data');
+            
+            try {
+                const clinicasParaMapa = JSON.parse(clinicasDataElement.textContent);
+                if (clinicasParaMapa && clinicasParaMapa.length > 0) {
+                    clinicasParaMapa.forEach(function(clinica) {
+                        if (clinica.latitud != null && clinica.longitud != null) {
+                            var marker = L.marker([clinica.latitud, clinica.longitud]).addTo(map);
+                            var popupContent = '<strong>' + clinica.nombre + '</strong><br>' + 
+                                               (clinica.direccion || '') + 
+                                               '<br><br><a href="/clinica/detalle/' + clinica.id + '" class="button button-small">Ver Detalles</a>';
+                            marker.bindPopup(popupContent);
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error("Error al procesar los datos para el mapa:", e);
+            }
+        });
+    </script>
+</body>
+</html>

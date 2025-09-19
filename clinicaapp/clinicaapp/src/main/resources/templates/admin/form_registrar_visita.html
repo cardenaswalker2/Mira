@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Registrar Visita'}">Registrar Visita</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .form-section {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .items-table td, .items-table th { padding: 0.75rem; }
+        .total-row { font-weight: bold; font-size: 1.3em; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 800px; margin: 40px auto;">
+            <div class="dashboard-header">
+                <h2>Registrar Historial Clínico y Factura</h2>
+                <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver</a>
+            </div>
+            
+            <p><strong>ID de Cita de Origen:</strong> <span th:text="${visita.citaId}"></span></p>
+
+            <form th:action="@{/admin/visita/guardar}" th:object="${visita}" method="post">
+                <input type="hidden" th:field="*{citaId}" />
+                <input type="hidden" th:field="*{mascotaId}" />
+                <input type="hidden" th:field="*{clinicaId}" />
+
+                <!-- SECCIÓN DE HISTORIAL CLÍNICO -->
+                <div class="form-section">
+                    <h4><i class="fas fa-notes-medical"></i> Historial Clínico</h4>
+                    <div class="form-group">
+                        <label for="motivoConsulta">Motivo de la Consulta:</label>
+                        <input type="text" id="motivoConsulta" th:field="*{motivoConsulta}" class="form-control" required/>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="pesoKg">Peso (Kg):</label>
+                            <input type="number" step="0.01" id="pesoKg" th:field="*{pesoKg}" class="form-control" placeholder="Ej: 15.5"/>
+                        </div>
+                        <div class="form-group">
+                            <label for="temperaturaC">Temperatura (°C):</label>
+                            <input type="number" step="0.1" id="temperaturaC" th:field="*{temperaturaC}" class="form-control" placeholder="Ej: 38.5"/>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="diagnostico">Diagnóstico Clínico:</label>
+                        <textarea id="diagnostico" th:field="*{diagnostico}" rows="4" class="form-control" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="tratamientoRealizado">Tratamiento Realizado en Clínica:</label>
+                        <textarea id="tratamientoRealizado" th:field="*{tratamientoRealizado}" rows="4" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicamentosPrescritos">Medicamentos Prescritos:</label>
+                        <textarea id="medicamentosPrescritos" th:field="*{medicamentosPrescritos}" rows="3" class="form-control" placeholder="Nombre, dosis, frecuencia y duración..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="notasAdicionales">Indicaciones para el Dueño:</label>
+                        <textarea id="notasAdicionales" th:field="*{notasAdicionales}" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="proximaCitaRecomendada">Próxima Visita Recomendada (Opcional):</label>
+                        <input type="date" id="proximaCitaRecomendada" th:field="*{proximaCitaRecomendada}" class="form-control"/>
+                    </div>
+                </div>
+                
+                <!-- SECCIÓN DE FACTURACIÓN -->
+                <div class="form-section">
+                    <h4><i class="fas fa-file-invoice-dollar"></i> Facturación de Servicios</h4>
+                    <div style="display: flex; gap: 10px; align-items: flex-end; margin-bottom: 20px;">
+                        <div class="form-group" style="flex-grow: 1;">
+                            <label for="servicioSelect">Añadir Servicio:</label>
+                            <select id="servicioSelect" class="form-control">
+                                <option value="">-- Elige un servicio del catálogo --</option>
+                                <option th:each="servicio : ${catalogoServicios}"
+                                        th:value="${servicio.id}"
+                                        th:data-nombre="${servicio.nombre}"
+                                        th:data-precio="${servicio.precio}"
+                                        th:text="${servicio.nombre} + ' ($' + ${servicio.precio} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cantidad">Cant:</label>
+                            <input type="number" id="cantidad" value="1" min="1" class="form-control" style="width: 80px;">
+                        </div>
+                        <button type="button" id="add-item-btn" class="button">Añadir</button>
+                    </div>
+                    <table class="items-table">
+                        <thead>
+                            <tr><th>Servicio</th><th>Cantidad</th><th>Precio Unit.</th><th>Subtotal</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody id="items-tbody"></tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="3" style="text-align: right;">TOTAL:</td>
+                                <td id="total-amount">$0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div id="hidden-inputs-container"></div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="button">Guardar Visita y Generar Factura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- SCRIPT DE JAVASCRIPT PARA LA FACTURA DINÁMICA -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ... (Aquí va el script completo para añadir/eliminar items que ya te había dado)
+        const servicioSelect = document.getElementById('servicioSelect');
+        const cantidadInput = document.getElementById('cantidad');
+        const addItemBtn = document.getElementById('add-item-btn');
+        const itemsTbody = document.getElementById('items-tbody');
+        const totalAmountEl = document.getElementById('total-amount');
+        const hiddenInputsContainer = document.getElementById('hidden-inputs-container');
+        let itemIndex = 0;
+        let total = 0;
+
+        addItemBtn.addEventListener('click', function() {
+            const selectedOption = servicioSelect.options[servicioSelect.selectedIndex];
+            if (!selectedOption.value) return;
+
+            const servicioId = selectedOption.value;
+            const nombre = selectedOption.getAttribute('data-nombre');
+            const precio = parseFloat(selectedOption.getAttribute('data-precio'));
+            const cantidad = parseInt(cantidadInput.value);
+            if (cantidad < 1) return;
+            const subtotal = precio * cantidad;
+
+            const newRow = document.createElement('tr');
+            newRow.dataset.index = itemIndex;
+            newRow.innerHTML = `
+                <td>${nombre}</td>
+                <td>${cantidad}</td>
+                <td>$${precio.toFixed(2)}</td>
+                <td>$${subtotal.toFixed(2)}</td>
+                <td><button type="button" class="button button-danger button-small remove-item-btn">X</button></td>
+            `;
+            itemsTbody.appendChild(newRow);
+
+            const hiddenInputs = `
+                <input type="hidden" name="items[${itemIndex}].servicioId" value="${servicioId}">
+                <input type="hidden" name="items[${itemIndex}].nombreServicio" value="${nombre}">
+                <input type="hidden" name="items[${itemIndex}].cantidad" value="${cantidad}">
+                <input type="hidden" name="items[${itemIndex}].precioUnitario" value="${precio}">
+            `;
+            const hiddenDiv = document.createElement('div');
+            hiddenDiv.id = `hidden-item-${itemIndex}`;
+            hiddenDiv.innerHTML = hiddenInputs;
+            hiddenInputsContainer.appendChild(hiddenDiv);
+
+            total += subtotal;
+            totalAmountEl.textContent = `$${total.toFixed(2)}`;
+            itemIndex++;
+            cantidadInput.value = 1;
+            servicioSelect.selectedIndex = 0;
+        });
+
+        itemsTbody.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-item-btn')) {
+                const row = e.target.closest('tr');
+                const indexToRemove = row.dataset.index;
+                const hiddenDivToRemove = document.getElementById(`hidden-item-${indexToRemove}`);
+                if (hiddenDivToRemove) {
+                    const priceInput = hiddenDivToRemove.querySelector('input[name*="precioUnitario"]');
+                    const qtyInput = hiddenDivToRemove.querySelector('input[name*="cantidad"]');
+                    const subtotalToRemove = parseFloat(priceInput.value) * parseInt(qtyInput.value);
+                    total -= subtotalToRemove;
+                    totalAmountEl.textContent = `$${total.toFixed(2)}`;
+                    hiddenDivToRemove.remove();
+                }
+                row.remove();
+            }
+        });
+    });
+    </script>
+</body>
+</html>

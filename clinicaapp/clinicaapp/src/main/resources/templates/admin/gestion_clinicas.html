@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Gestión de Clínicas'}">Gestión de Clínicas</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .sort-link { color: inherit; text-decoration: none; font-weight: bold; }
+        .sort-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-clinic-medical"></i> Gestión de Clínicas</h2>
+                <div>
+                    <a th:href="@{/admin/clinicas/nueva}" class="button">
+                        <i class="fas fa-plus-circle"></i> Nueva Clínica
+                    </a>
+                    <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver al Dashboard</a>
+                </div>
+            </div>
+            
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="error-message" th:text="${mensajeError}"></div>
+
+            <div th:if="${paginaClinicas.isEmpty()}" class="info-message">
+                <p>No hay clínicas registradas todavía. ¡Haz clic en "Nueva Clínica" para empezar!</p>
+            </div>
+
+            <table th:unless="${paginaClinicas.isEmpty()}">
+                <thead>
+                    <tr>
+                        <!-- Puedes añadir enlaces de ordenación aquí si quieres, como en el dashboard -->
+                        <th>Nombre</th>
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+                        <th>Horario</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="clinica : ${paginaClinicas.content}">
+                        <td data-label="Nombre:" th:text="${clinica.nombre}"></td>
+                        <td data-label="Dirección:" th:text="${#strings.abbreviate(clinica.direccion, 40) ?: '-'}"></td>
+                        <td data-label="Teléfono:" th:text="${clinica.telefono ?: '-'}"></td>
+                        <td data-label="Horario:" th:text="${clinica.horarioAtencion ?: '-'}"></td>
+                        <td data-label="Acciones:" class="actions" style="text-align:center;">
+                            <a th:href="@{/admin/clinicas/editar/{id}(id=${clinica.id})}" class="button button-secondary button-small" title="Editar"><i class="fas fa-edit"></i></a>
+                            <form th:action="@{/admin/clinicas/eliminar/{id}(id=${clinica.id})}" method="post" style="display:inline;"
+                                  th:data-confirm-message="'¿Estás seguro de eliminar la clínica ' + ${clinica.nombre} + '?'"
+                                  onsubmit="return confirm(this.getAttribute('data-confirm-message'))">
+                                <button type="submit" class="button button-danger button-small" title="Eliminar"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Controles de Paginación -->
+            <div th:if="${paginaClinicas.totalPages > 1}" class="pagination-controls" style="text-align: center; margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 5px;">
+                <a th:if="${paginaClinicas.hasPrevious()}"
+                   th:href="@{/admin/gestion-clinicas(page=${paginaClinicas.number - 1}, size=${paginaClinicas.size})}"
+                   class="button button-secondary button-small">&laquo;</a>
+                
+                <span th:each="i: ${#numbers.sequence(0, paginaClinicas.totalPages - 1)}">
+                    <a th:if="${paginaClinicas.number != i}"
+                       th:href="@{/admin/gestion-clinicas(page=${i}, size=${paginaClinicas.size})}"
+                       class="button button-secondary button-small" th:text="${i + 1}"></a>
+                    <span th:if="${paginaClinicas.number == i}" class="button button-small" style="background-color:#5E72E4; color:white; cursor:default;" th:text="${i + 1}"></span>
+                </span>
+
+                <a th:if="${paginaClinicas.hasNext()}"
+                   th:href="@{/admin/gestion-clinicas(page=${paginaClinicas.number + 1}, size=${paginaClinicas.size})}"
+                   class="button button-secondary button-small">&raquo;</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Reportes'}">Reportes</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .report-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 1.5rem;
+            align-items: flex-end;
+        }
+        @media (max-width: 768px) {
+            .report-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-chart-line"></i> Reportes de Actividad</h2>
+                <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver al Dashboard</a>
+            </div>
+
+            <!-- Formulario de Filtro por Fechas -->
+            <div class="form-container" style="background:#f9fafb; padding: 2rem; border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+                <h4>Selecciona un Rango de Fechas</h4>
+                <form th:action="@{/admin/reportes}" method="get">
+                    <div class="report-form-grid">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="fechaInicio">Desde:</label>
+                            <input type="date" id="fechaInicio" name="fechaInicio" th:value="${fechaInicio}" class="form-control" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="fechaFin">Hasta:</label>
+                            <input type="date" id="fechaFin" name="fechaFin" th:value="${fechaFin}" class="form-control" required>
+                        </div>
+                        
+                        <button type="submit" class="button">Generar Reporte</button>
+                        
+                        <!-- El botón de descarga solo aparece si ya se ha generado un reporte -->
+                        <a th:if="${busquedaRealizada}"
+                           th:href="@{/admin/reportes/pdf(fechaInicio=${fechaInicio}, fechaFin=${fechaFin})}"
+                           class="button button-secondary"
+                           target="_blank">
+                            <i class="fas fa-file-pdf"></i> Descargar PDF
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sección de Resultados (solo se muestra si se realizó una búsqueda) -->
+            <div th:if="${busquedaRealizada}" style="margin-top: 2.5rem;">
+                <hr>
+                <div class="dashboard-header">
+                     <h3>Resultados para el Periodo Seleccionado</h3>
+                </div>
+
+                <h4><i class="fas fa-user-plus"></i> Nuevos Usuarios Registrados (<span th:text="${#lists.size(usuarios)}"></span>)</h4>
+                <div th:if="${#lists.isEmpty(usuarios)}" class="info-message">
+                    <p>No se encontraron nuevos usuarios registrados en este rango de fechas.</p>
+                </div>
+                <table th:unless="${#lists.isEmpty(usuarios)}">
+                    <thead>
+                        <tr>
+                            <th>Fecha de Registro</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="usuario : ${usuarios}">
+                            <td data-label="Fecha:" th:text="${#temporals.format(usuario.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td data-label="Nombre:" th:text="${usuario.nombre}"></td>
+                            <td data-label="Correo:" th:text="${usuario.correo}"></td>
+                            <td data-label="Teléfono:" th:text="${usuario.telefono ?: '-'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 40px;"><i class="far fa-calendar-alt"></i> Citas Solicitadas (<span th:text="${#lists.size(citas)}"></span>)</h4>
+                <div th:if="${#lists.isEmpty(citas)}" class="info-message">
+                    <p>No se encontraron citas solicitadas en este rango de fechas.</p>
+                </div>
+                <table th:unless="${#lists.isEmpty(citas)}">
+                    <thead>
+                        <tr>
+                            <th>Fecha de Solicitud</th>
+                            <th>ID Cita</th>
+                            <th>ID Usuario</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cita : ${citas}">
+                            <td data-label="Fecha:" th:text="${#temporals.format(cita.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td data-label="ID Cita:" th:text="${#strings.abbreviate(cita.id, 10)}"></td>
+                            <td data-label="ID Usuario:" th:text="${#strings.abbreviate(cita.usuarioId, 10)}"></td>
+                            <td data-label="Estado:">
+                                <span th:text="${cita.estado}" class="status-badge"
+                                      th:classappend="${'status-' + #strings.toLowerCase(cita.estado)}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div th:unless="${busquedaRealizada}" class="info-message" style="margin-top: 2.5rem;">
+                <p>Por favor, selecciona un rango de fechas para generar un reporte.</p>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

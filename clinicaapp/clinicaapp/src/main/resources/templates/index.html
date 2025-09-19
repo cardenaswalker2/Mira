@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClínicaApp - Encuentra y Agenda Cita con los Mejores Veterinarios</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal (para el header y footer) -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* === ESTILOS AUTÓNOMOS Y MEJORADOS PARA LA LANDING PAGE (INSPIRADO EN DOCTORALIA) === */
+        
+        /* --- Base --- */
+        main { overflow-x: hidden; }
+        .section { padding: 80px 0; }
+        .section-title { text-align: center; margin-bottom: 4rem; max-width: 750px; margin-left: auto; margin-right: auto; }
+        .section-title h2 { font-family: 'Roboto', sans-serif; font-size: 2.8rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-dark); }
+        .section-title .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+        .section.bg-light { background-color: #f6f9fc; }
+        .grid-3-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.5rem; }
+        
+        /* --- Hero Section con Búsqueda --- */
+        .hero-search {
+            background-color: #f6f9fc;
+            padding: 100px 0;
+            text-align: center;
+        }
+        .hero-search h1 {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.3;
+        }
+        .search-box-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+        }
+        .search-box {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        .search-box input {
+            flex-grow: 1;
+            border: none;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.1rem;
+            color: var(--text-body);
+        }
+        .search-box input:focus {
+            outline: none;
+        }
+        .search-box button {
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* --- Tarjetas de Características --- */
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            transition-delay: calc(var(--card-index, 0) * 150ms);
+        }
+        .card.is-visible, .feature-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .feature-card .icon { font-size: 3.5rem; color: var(--color-primary); margin-bottom: 1.5rem; }
+        .feature-card h3 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--text-dark); }
+        .feature-card p { color: var(--text-muted); }
+
+        /* --- Sección Promocional (Imagen + Texto) --- */
+        .app-promo-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 4rem;
+        }
+        .app-promo-section img {
+            max-width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+        }
+        .app-promo-section .text-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; }
+        .app-promo-section .text-content p { font-size: 1.1rem; margin-bottom: 2rem; }
+        .app-promo-section .text-content ul { list-style: none; padding: 0; }
+        .app-promo-section .text-content li { padding-left: 2rem; position: relative; margin-bottom: 1rem; }
+        .app-promo-section .text-content li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: var(--color-success);
+            position: absolute;
+            left: 0; top: 5px;
+        }
+        
+        /* --- Estadísticas --- */
+        .stats-section {
+             background: var(--bg-dark-surface);
+             color: white;
+             text-align: center;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+        .stat-item h3 { font-size: 3rem; color: white; margin-bottom: 0.5rem; }
+        .stat-item p { color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; font-weight: 600; }
+
+
+        /* --- Footer Profesional --- */
+        .footer-pro {
+            background-color: #161c2d;
+            color: var(--text-muted);
+            padding: 60px 0 20px;
+            font-size: 0.95rem;
+        }
+        .footer-pro .container.grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; }
+        .footer-pro h4 { color: var(--bg-white); margin-bottom: 1.5rem; font-size: 1rem; text-transform: uppercase; }
+        .footer-pro ul { list-style: none; padding: 0; }
+        .footer-pro li { margin-bottom: 0.75rem; }
+        .footer-pro a { color: var(--text-muted); text-decoration: none; transition: all var(--transition); }
+        .footer-pro a:hover { color: var(--bg-white); padding-left: 5px; }
+        .footer-bottom { text-align: center; margin-top: 40px; border-top: 1px solid #2c3e50; padding-top: 20px; font-size: 0.9rem; }
+
+        @media (max-width: 992px) {
+            .app-promo-section { grid-template-columns: 1fr; }
+            .app-promo-section img { margin-bottom: 2rem; }
+            .footer-pro .container.grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+             .footer-pro .container.grid { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/header :: navbar}"></header>
+
+    <main>
+        <!-- ========= HERO SECTION CON BÚSQUEDA ========= -->
+        <section class="hero-search">
+            <div class="container">
+                <h1>Encuentra y agenda citas con los mejores veterinarios de Cartagena</h1>
+                <div class="search-box-wrapper">
+                    <form th:action="@{/buscar}" method="get" class="search-box">
+                        <input type="text" name="keyword" placeholder="Nombre de la clínica, especialidad...">
+                        <button type="submit" class="button"><i class="fas fa-search"></i><span>&nbsp;Buscar</span></button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========= SECCIÓN CÓMO FUNCIONA ========= -->
+        <section class="section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Cuidado para tu mascota en 3 simples pasos</h2>
+                </div>
+                <div class="grid-3-col">
+                    <div class="feature-card" style="--card-index: 1;">
+                        <div class="icon"><i class="fas fa-search-location"></i></div>
+                        <h3>1. Busca y Compara</h3>
+                        <p>Utiliza nuestra barra de búsqueda para encontrar clínicas cerca de ti. Lee las opiniones verificadas de otros dueños de mascotas para tomar la mejor decisión.</p>
+                    </div>
+                    <div class="feature-card" style="--card-index: 2;">
+                        <div class="icon"><i class="far fa-calendar-alt"></i></div>
+                        <h3>2. Agenda en Línea</h3>
+                        <p>¿Encontraste la clínica ideal? Solicita una cita en segundos, a cualquier hora y desde cualquier lugar. Recibirás una confirmación por correo y SMS.</p>
+                    </div>
+                    <div class="feature-card" style="--card-index: 3;">
+                        <div class="icon"><i class="fas fa-file-invoice"></i></div>
+                        <h3>3. Gestiona Todo</h3>
+                        <p>Accede al historial clínico completo de tu mascota, gestiona tus recordatorios, paga tus facturas online y descarga todos los documentos en PDF.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========= SECCIÓN PROMOCIONAL (IMAGEN + TEXTO) ========= -->
+        <section class="section app-promo-section bg-light">
+            <div class="container">
+                <div>
+                    <!-- Reemplaza esta imagen por una captura de tu propia app -->
+                    <img src="https://images.unsplash.com/photo-1583337130417-224671e21b76?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1080&q=80" alt="Captura de pantalla de la aplicación">
+                </div>
+                <div>
+                    <h2 style="font-size: 2.5rem;">Toda la salud de tu mascota, en la palma de tu mano.</h2>
+                    <p>Con ClínicaApp, llevas el control total. No más papeles perdidos ni llamadas en espera. Gestiona todo de forma centralizada y dedica tu tiempo a lo que de verdad importa: ellos.</p>
+                    <ul>
+                        <li><strong>Reseñas Verificadas:</strong> Elige con confianza basándote en la experiencia de otros.</li>
+                        <li><strong>Recordatorios Automáticos:</strong> Nunca más olvides una vacuna o una cita importante.</li>
+                        <li><strong>Pagos Seguros y Rápidos:</strong> Olvídate del efectivo y las filas. Paga online en segundos.</li>
+                    </ul>
+                    <a th:href="@{/registro}" class="button" style="margin-top: 1rem;">Crea tu cuenta ahora</a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ========= SECCIÓN DE ESTADÍSTICAS ========= -->
+        <section class="section stats-section">
+            <div class="container">
+                 <div class="section-title">
+                    <h2 style="color: white;">Nuestra Comunidad en Cifras</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <h3 class="stat-number" data-target="1578">0</h3>
+                        <p>Mascotas Registradas</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 class="stat-number" data-target="50">0</h3>
+                        <p>Clínicas Afiliadas</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 class="stat-number" data-target="4.9">0</h3>
+                        <p>Calificación de Usuarios</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 class="stat-number" data-target="95">0</h3>
+                        <p>% de Dueños Satisfechos</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========= FOOTER PROFESIONAL ========= -->
+    <footer class="footer-pro" th:fragment="footer">
+        
+        <div class="container grid">
+            <div>
+                <h4>ClínicaApp</h4>
+                <p>La plataforma líder que conecta a dueños de mascotas con los mejores profesionales veterinarios en Cartagena.</p>
+            </div>
+            <div>
+                <h4>Para Dueños</h4>
+                <ul>
+                    <li><a th:href="@{/buscar}">Buscar Clínicas</a></li>
+                    <li><a th:href="@{/oficina-virtual}">Oficina Virtual</a></li>
+                    <li><a th:href="@{/registro}">Crear Cuenta</a></li>
+                    <li><a th:href="@{/login}">Iniciar Sesión</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Para Clínicas</h4>
+                <ul>
+                    <li><a href="#">Únete a nuestra red</a></li>
+                    <li><a href="#">Software de gestión</a></li>
+                    <li><a href="#">Contacto para socios</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                    <li><a href="#">Política de Privacidad</a></li>
+                    
+                </ul>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; <span th:text="${#dates.year(#dates.createNow())}"></span> ClínicaApp. Un proyecto con ❤️ para nuestras mascotas.</p>
+        </div>
+    </footer>
+    
+    <script>
+    // --- SCRIPT PARA ANIMACIONES Y FUNCIONALIDAD DE LA PÁGINA ---
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Animaciones al hacer scroll (Intersection Observer)
+        const animatedElements = document.querySelectorAll('.feature-card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach((el, index) => {
+            el.style.setProperty('--card-index', index);
+            observer.observe(el);
+        });
+
+        // Animación de contadores (se activa cuando la sección es visible)
+        const statsSection = document.querySelector('.stats-section');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    document.querySelectorAll('.stat-number').forEach(num => animateCounter(num));
+                    counterObserver.unobserve(statsSection);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        if (statsSection) {
+            counterObserver.observe(statsSection);
+        }
+
+        const animateCounter = (el) => {
+            const target = +el.getAttribute('data-target');
+            const duration = 2000;
+            const stepTime = 20;
+            let current = 0;
+            const step = target / (duration / stepTime);
+
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    clearInterval(timer);
+                    el.innerText = target.toLocaleString('es-CO');
+                } else {
+                    el.innerText = Math.round(current).toLocaleString('es-CO');
+                }
+            }, stepTime);
+        };
+    });
+    </script>
+</body>
+</html>

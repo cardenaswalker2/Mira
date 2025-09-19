@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #5E72E4;
+        }
+        .header h1 {
+            font-size: 18px;
+            color: #32325d;
+            text-transform: uppercase;
+            margin: 5px 0;
+        }
+        
+        .appointment-box {
+            background-color: #f6f9fc;
+            border: 1px solid #e9ecef;
+            border-top: 4px solid #5E72E4;
+            padding: 25px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .appointment-box .date {
+            font-size: 24px;
+            font-weight: bold;
+            color: #32325d;
+        }
+        .appointment-box .time {
+            font-size: 36px;
+            font-weight: 900;
+            color: #5E72E4;
+            margin: 5px 0;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .details-card {
+            background-color: #f6f9fc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .details-card h3 {
+            font-size: 14px;
+            color: #32325d;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        .details-card p {
+            margin-bottom: 5px;
+            font-size: 11px;
+        }
+        
+        .footer-notes {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+            font-size: 10px;
+            color: #8898aa;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">ClínicaApp</div>
+        <h1>Confirmación de Cita Veterinaria</h1>
+    </div>
+
+    <p>Estimado/a <strong th:text="${propietario.nombre}"></strong>,</p>
+    <p>Nos complace confirmar que su cita ha sido agendada con éxito. A continuación, encontrará los detalles:</p>
+
+    <div class="appointment-box">
+        <div class="date" th:text="${#temporals.format(cita.fechaHoraConfirmada, 'EEEE, dd ''de'' MMMM ''de'' yyyy')}"></div>
+        <div class="time" th:text="${#temporals.format(cita.fechaHoraConfirmada, 'hh:mm a')}"></div>
+    </div>
+    
+    <div class="details-grid">
+        <div class="details-card">
+            <h3><i class="fas fa-paw"></i> Datos del Paciente</h3>
+            <p><strong>Nombre:</strong> <span th:text="${mascota.nombre}"></span></p>
+            <p><strong>Especie:</strong> <span th:text="${mascota.especie}"></span></p>
+            <p><strong>Raza:</strong> <span th:text="${mascota.raza}"></span></p>
+        </div>
+        <div class="details-card">
+            <h3><i class="fas fa-clinic-medical"></i> Datos de la Clínica</h3>
+            <p><strong>Nombre:</strong> <span th:text="${clinica.nombre}"></span></p>
+            <p><strong>Dirección:</strong> <span th:text="${clinica.direccion}"></span></p>
+            <p><strong>Teléfono:</strong> <span th:text="${clinica.telefono}"></span></p>
+        </div>
+    </div>
+
+    <div class="details-card" style="margin-top: 20px;">
+        <h3><i class="fas fa-notes-medical"></i> Motivo de la Cita</h3>
+        <p th:text="${cita.motivo}"></p>
+    </div>
+
+    <div class="footer-notes">
+        <p><strong>Indicaciones Importantes:</strong></p>
+        <p>
+            Por favor, llegue 10 minutos antes de la hora programada. Si necesita cancelar o reprogramar su cita,
+            le agradecemos que contacte a la clínica con al menos 24 horas de antelación.
+        </p>
+        <p style="margin-top: 20px;">Gracias por usar ClínicaApp para el cuidado de su mascota.</p>
+    </div>
+
+</body>
+</html>

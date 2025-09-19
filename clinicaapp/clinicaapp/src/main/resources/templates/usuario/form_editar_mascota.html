@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Editar Mascota'}">Editar Mascota</title>
+
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 600px; margin: 40px auto;">
+            <div class="dashboard-header">
+                <!-- El título cambia dinámicamente -->
+                <h2><i class="fas fa-edit"></i> Editando a <span th:text="${mascota.nombre}"></span></h2>
+                <a th:href="@{/usuario/mascotas}" class="button button-secondary">Cancelar</a>
+            </div>
+
+            <!-- El action apunta a guardar, pero Spring sabe que es una actualización por el ID -->
+            <form th:action="@{/usuario/mascotas/guardar}" th:object="${mascota}" method="post">
+                <!-- Enviamos el ID y el usuarioId de forma oculta para que no se pierdan -->
+                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{usuarioId}" />
+
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required />
+                </div>
+
+                <!-- MENÚS DESPLEGABLES INTELIGENTES -->
+                <div class="form-group">
+                    <label for="especieSelect">Especie:</label>
+                    <select id="especieSelect" th:field="*{especie}" class="form-control" required>
+                        <option value="">-- Selecciona una especie --</option>
+                        <option th:each="e : ${T(com.veterinaria.clinicaapp.model.enums.Especie).values()}"
+                            th:value="${e.displayName}" th:text="${e.displayName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="razaSelect">Raza:</label>
+                    <select id="razaSelect" th:field="*{raza}" class="form-control" required>
+                        <option value="">-- Primero elige una especie --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+                    <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" class="form-control" />
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button">Guardar Cambios</button>
+                </div>
+            </form>
+
+            <script id="razas-perro-data" type="application/json"
+                th:text="${T(com.fasterxml.jackson.databind.ObjectMapper).newInstance().writeValueAsString(T(com.veterinaria.clinicaapp.model.enums.RazaPerro).values())}"></script>
+            <script id="razas-gato-data" type="application/json"
+                th:text="${T(com.fasterxml.jackson.databind.ObjectMapper).newInstance().writeValueAsString(T(com.veterinaria.clinicaapp.model.enums.RazaGato).values())}"></script>
+            <script id="mascota-raza-data" type="application/json"
+                th:text="${T(com.fasterxml.jackson.databind.ObjectMapper).newInstance().writeValueAsString(mascota.raza)}"></script>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Leemos los datos de los scripts JSON
+            const razasPerro = JSON.parse(document.getElementById('razas-perro-data').textContent);
+            const razasGato = JSON.parse(document.getElementById('razas-gato-data').textContent);
+            const mascotaActualRaza = JSON.parse(document.getElementById('mascota-raza-data').textContent);
+
+            const especieSelect = document.getElementById('especieSelect');
+            const razaSelect = document.getElementById('razaSelect');
+
+            function actualizarRazas() {
+                const especieSeleccionada = especieSelect.value;
+                razaSelect.innerHTML = '<option value="">-- Selecciona una raza --</option>';
+                let razasAMostrar = [];
+
+                if (especieSeleccionada === 'Perro') {
+                    razasAMostrar = razasPerro;
+                } else if (especieSeleccionada === 'Gato') {
+                    razasAMostrar = razasGato;
+                }
+
+                razasAMostrar.forEach(raza => {
+                    const option = document.createElement('option');
+                    option.value = raza.displayName;
+                    option.textContent = raza.displayName;
+                    razaSelect.appendChild(option);
+                });
+            }
+
+            especieSelect.addEventListener('change', actualizarRazas);
+
+            if (especieSelect.value) {
+                actualizarRazas();
+                if (mascotaActualRaza) {
+                    razaSelect.value = mascotaActualRaza;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

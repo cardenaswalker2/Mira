@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Mi Panel'}">Mi Panel</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .welcome-header {
+            background: linear-gradient(310deg, var(--c-primary) 0%, var(--c-primary-light) 100%);
+            color: white;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow-lg);
+        }
+        .welcome-header h2 {
+            color: white;
+            font-size: 2.2rem;
+            margin: 0;
+        }
+        .welcome-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .action-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all var(--transition);
+            box-shadow: var(--box-shadow-md);
+            border: 1px solid var(--border-color);
+        }
+        .action-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--box-shadow-lg);
+            color: var(--c-primary);
+            border-color: var(--c-primary);
+        }
+        .action-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--c-primary);
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <!-- Encabezado de Bienvenida Personalizado -->
+        <div class="welcome-header">
+            <h2 th:text="'Bienvenido/a, ' + ${usuario.nombre}"></h2>
+            <p>Todo lo que necesitas para el cuidado de tus mascotas, en un solo lugar.</p>
+        </div>
+
+        <div class="main-content" style="background: none; box-shadow: none; padding: 0;">
+            
+            <!-- Cuadrícula de Acciones Principales -->
+            <div class="actions-grid">
+                <a th:href="@{/buscar}" class="action-card">
+                    <div class="icon"><i class="fas fa-search-location"></i></div>
+                    <span>Buscar Clínicas</span>
+                </a>
+
+                <a th:href="@{/usuario/citas}" class="action-card">
+                    <div class="icon"><i class="far fa-calendar-check"></i></div>
+                    <span>Mis Citas</span>
+                </a>
+
+                <a th:href="@{/usuario/mascotas}" class="action-card">
+                    <div class="icon"><i class="fas fa-paw"></i></div>
+                    <span>Mis Mascotas</span>
+                </a>
+
+                <a th:href="@{/usuario/pagos}" class="action-card">
+                    <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <span>Mis Pagos</span>
+                </a>
+
+                <a th:href="@{/usuario/perfil}" class="action-card">
+                    <div class="icon"><i class="fas fa-user-edit"></i></div>
+                    <span>Editar Mi Perfil</span>
+                </a>
+                
+                <a th:href="@{/oficina-virtual}" class="action-card">
+                    <div class="icon"><i class="fas fa-laptop-medical"></i></div>
+                    <span>Oficina Virtual</span>
+                </a>
+            </div>
+
+            <div class="info-message" style="margin-top: 3rem;">
+                <i class="fas fa-map-marker-alt" style="margin-right: 10px;"></i>
+                <div>
+                    <span>Tu ubicación registrada: <strong>Lat <span th:text="${usuario.latitud ?: 'No definida'}"></span></strong>, <strong>Lon <span th:text="${usuario.longitud ?: 'No definida'}"></span></strong>.</span>
+                    <p style="margin-top: 5px; font-size: 0.9em;">
+                        Mantén tu ubicación actualizada en tu perfil para obtener mejores resultados en la búsqueda de clínicas.
+                    </p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

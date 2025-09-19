@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Gestionar Servicios'}">Gestionar Servicios</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .page-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr; /* Columna del form más pequeña */
+            gap: 2.5rem;
+        }
+        .form-container {
+            padding: 2rem;
+            background: #f9fafb;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        @media (max-width: 992px) {
+            .page-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-tags"></i> Gestionar Servicios y Precios</h2>
+                <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver al Dashboard</a>
+            </div>
+
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="error-message" th:text="${mensajeError}"></div>
+
+            <div class="page-grid">
+                <!-- Columna 1: Formulario para Añadir o Editar Servicio -->
+                <div class="form-container">
+                    <h4 th:text="${nuevoServicio.id != null ? 'Editando Servicio' : 'Añadir Nuevo Servicio'}"></h4>
+                    <form th:action="@{/admin/servicios/guardar}" th:object="${nuevoServicio}" method="post">
+                        <!-- Si estamos editando, enviamos el ID de forma oculta -->
+                        <input type="hidden" th:if="${nuevoServicio.id != null}" th:field="*{id}" />
+
+                        <div class="form-group">
+                            <label for="nombre">Nombre del Servicio:</label>
+                            <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label for="descripcion">Descripción (Opcional):</label>
+                            <textarea id="descripcion" th:field="*{descripcion}" rows="4" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="precio">Precio:</label>
+                            <input type="number" step="0.01" id="precio" th:field="*{precio}" class="form-control" required placeholder="Ej: 50.00"/>
+                        </div>
+                        
+                        <button type="submit" class="button" style="width: 100%;" th:text="${nuevoServicio.id != null ? 'Guardar Cambios' : 'Añadir Servicio'}"></button>
+                        <a th:if="${nuevoServicio.id != null}" th:href="@{/admin/servicios}" class="button button-secondary" style="width: 100%; text-align: center; margin-top: 10px;">Cancelar Edición</a>
+                    </form>
+                </div>
+
+                <!-- Columna 2: Tabla con el Catálogo de Servicios Existentes -->
+                <div>
+                    <h4>Catálogo Actual</h4>
+                     <div th:if="${#lists.isEmpty(servicios)}" class="info-message">
+                        <p>No hay servicios registrados. ¡Añade el primero con el formulario!</p>
+                    </div>
+                    <table th:unless="${#lists.isEmpty(servicios)}">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Precio</th>
+                                <th style="text-align:center;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="servicio : ${servicios}">
+                                <td data-label="Nombre:" th:text="${servicio.nombre}"></td>
+                                <td data-label="Desc:" th:text="${#strings.abbreviate(servicio.descripcion, 60)}"></td>
+                                <td data-label="Precio:" th:text="'$' + ${#numbers.formatDecimal(servicio.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                                <td data-label="Acciones:" class="actions" style="text-align:center;">
+                                    <a th:href="@{/admin/servicios/editar/{id}(id=${servicio.id})}" class="button button-secondary button-small" title="Editar"><i class="fas fa-edit"></i></a>
+                                    <form th:action="@{/admin/servicios/eliminar/{id}(id=${servicio.id})}" method="post" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar este servicio?');">
+                                        <button type="submit" class="button button-danger button-small" title="Eliminar"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

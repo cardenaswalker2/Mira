@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Escribir Reseña'}">Escribir Reseña</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* Estilos para las estrellas en el formulario */
+        .rating {
+            display: flex;
+            flex-direction: row-reverse; /* Hace que las estrellas se llenen de derecha a izquierda */
+            justify-content: center;
+            gap: 5px;
+        }
+        .rating input {
+            display: none;
+        }
+        .rating label {
+            font-size: 2.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .rating input:checked ~ label,
+        .rating label:hover,
+        .rating label:hover ~ label {
+            color: #f0ad4e;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 600px; margin: 40px auto;">
+            <div class="dashboard-header" style="text-align: center; display: block;">
+                <h2><i class="fas fa-star"></i> Tu Opinión Importa</h2>
+                <p style="color: var(--text-muted);">Estás dejando una reseña para: <strong th:text="${clinica.nombre}"></strong></p>
+            </div>
+
+            <!-- Mensaje si el usuario ya ha opinado -->
+            <div th:if="${yaOpino}" class="info-message">
+                <p>Ya has dejado una reseña para esta clínica. No puedes añadir otra.</p>
+                <a th:href="@{/usuario/mis-citas}" class="button button-secondary" style="margin-top: 1rem;">Volver a Mis Citas</a>
+            </div>
+
+            <form th:unless="${yaOpino}" th:action="@{/usuario/resena/guardar}" th:object="${resena}" method="post">
+                <!-- Pasamos el ID de la clínica de forma oculta -->
+                <input type="hidden" name="clinicaId" th:value="${clinica.id}" />
+
+                <div class="form-group" style="text-align: center;">
+                    <label>Tu Calificación General:</label>
+                    <!-- Sistema de estrellas interactivo -->
+                    <div class="rating">
+                        <input type="radio" id="star5" th:field="*{calificacion}" value="5" /><label for="star5" title="Excelente">★</label>
+                        <input type="radio" id="star4" th:field="*{calificacion}" value="4" /><label for="star4" title="Muy Bueno">★</label>
+                        <input type="radio" id="star3" th:field="*{calificacion}" value="3" /><label for="star3" title="Bueno">★</label>
+                        <input type="radio" id="star2" th:field="*{calificacion}" value="2" /><label for="star2" title="Regular">★</label>
+                        <input type="radio" id="star1" th:field="*{calificacion}" value="1" required/><label for="star1" title="Malo">★</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="comentario">Tu Comentario:</label>
+                    <textarea id="comentario" th:field="*{comentario}" rows="6" class="form-control" placeholder="Describe tu experiencia: ¿qué te gustó?, ¿qué podría mejorar? Tu opinión ayuda a otros dueños de mascotas."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <a th:href="@{/usuario/mis-citas}" class="button button-secondary">Cancelar</a>
+                    <button type="submit" class="button">Publicar Reseña</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

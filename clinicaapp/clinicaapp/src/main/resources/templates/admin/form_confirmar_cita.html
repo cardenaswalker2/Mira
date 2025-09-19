@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Confirmar Cita'}">Confirmar Cita</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .summary-card {
+            background-color: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .summary-card p {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 600px; margin: 40px auto;">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-calendar-check"></i> Confirmar y Asignar Horario</h2>
+                <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver</a>
+            </div>
+
+            <!-- Resumen de la cita para dar contexto -->
+            <div class="summary-card">
+                <h4>Resumen de la Solicitud</h4>
+                <p><strong>ID de Cita:</strong> <span th:text="${cita.id}"></span></p>
+                <p><strong>Usuario:</strong> <span th:text="${propietario.nombre}"></span></p>
+                <p><strong>Mascota:</strong> <span th:text="${mascota.nombre}"></span></p>
+                <p><strong>Motivo:</strong> <span th:text="${cita.motivo}"></span></p>
+            </div>
+            
+            <form th:action="@{/admin/citas/confirmar/guardar}" th:object="${cita}" method="post">
+                <!-- Pasamos el ID de la cita de forma oculta -->
+                <input type="hidden" th:field="*{id}" />
+                
+                <div class="form-group">
+                    <label for="fechaHoraConfirmada">Selecciona la Fecha y Hora de la Cita:</label>
+                    <!-- Este tipo de input crea un selector de fecha y hora en el navegador -->
+                    <input type="datetime-local" id="fechaHoraConfirmada" th:field="*{fechaHoraConfirmada}" class="form-control" required/>
+                </div>
+                
+                <div class="form-group">
+                    <label for="correoDestino">Enviar Notificación a (Correo Electrónico):</label>
+                    <!-- El campo se pre-llena con el correo del usuario, pero es editable -->
+                    <input type="email" id="correoDestino" name="correoDestino" th:value="${propietario.correo}" class="form-control" required/>
+                    <small style="color: var(--text-muted); font-size: 0.8em;">Por defecto, se usa el correo de registro del usuario. Puedes cambiarlo si es necesario.</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button">
+                        <i class="fas fa-paper-plane"></i> Guardar y Enviar Notificación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

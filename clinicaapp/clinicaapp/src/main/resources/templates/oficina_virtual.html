@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle ?: 'Oficina Virtual'}">Oficina Virtual</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos específicos para la Oficina Virtual */
+        .form-container {
+            max-width: 700px;
+            margin: 40px auto;
+        }
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .form-container .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+        }
+        .form-group label {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .whatsapp-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #25D366;
+            color: white !important; /* Importante para sobreescribir otros estilos de 'a' */
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-decoration: none !important; /* Importante para sobreescribir otros estilos de 'a' */
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--box-shadow-md);
+        }
+        .whatsapp-button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--box-shadow-lg);
+            background-color: #128C7E;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container">
+            <div class="header-section">
+                <h2><i class="fas fa-laptop-medical"></i> Oficina Virtual - Triaje Preliminar</h2>
+                <p class="subtitle">Responde a estas preguntas para ayudarnos a entender la situación de tu mascota. Al final, se generará un mensaje listo para que nos contactes por WhatsApp.</p>
+            </div>
+            
+            <hr>
+
+            <div id="triaje-form">
+                <div class="form-group">
+                    <label>1. ¿Cuál es el síntoma principal de tu mascota?</label>
+                    <select id="sintoma" class="form-control">
+                        <option value="">-- Selecciona una opción --</option>
+                        <option value="Vómitos o diarrea">Vómitos o diarrea</option>
+                        <option value="No quiere comer">No quiere comer</option>
+                        <option value="Está muy decaído/a o apático/a">Está muy decaído/a o apático/a</option>
+                        <option value="Tiene una herida o cojea">Tiene una herida o cojea</option>
+                        <option value="Tiene problemas para respirar">Tiene problemas para respirar</option>
+                        <option value="Tiene problemas para orinar/defecar">Tiene problemas para orinar/defecar</option>
+                        <option value="Convulsiones">Convulsiones</option>
+                        <option value="Posible intoxicación">Posible intoxicación</option>
+                        <option value="Otro">Otro (lo describiré más adelante)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>2. ¿Desde cuándo presenta este síntoma?</label>
+                    <select id="tiempo" class="form-control">
+                        <option value="En las últimas horas">En las últimas horas</option>
+                        <option value="Entre 1 y 3 días">Entre 1 y 3 días</option>
+                        <option value="Más de 3 días">Más de 3 días</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>3. ¿Tu mascota ha comido y bebido agua con normalidad?</label>
+                    <div>
+                        <input type="radio" name="comida" id="comida_si" value="Sí" checked> <label for="comida_si" style="margin-right: 20px; font-weight:normal;">Sí</label>
+                        <input type="radio" name="comida" id="comida_no" value="No"> <label for="comida_no" style="font-weight:normal;">No</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="infoAdicional">4. Describe brevemente la situación o cualquier otra información que consideres importante:</label>
+                    <textarea id="infoAdicional" class="form-control" rows="4" placeholder="Ej: Es un cachorro de 3 meses, se comió algo del suelo, tiene alergias conocidas, etc."></textarea>
+                </div>
+
+                <div class="form-actions" style="justify-content: center; margin-top: 30px; border-top: none;">
+                    <a href="#" id="whatsapp-link" class="whatsapp-button" target="_blank" rel="noopener noreferrer">
+                        <i class="fab fa-whatsapp"></i> Enviar a WhatsApp y Contactar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const whatsappLink = document.getElementById('whatsapp-link');
+        
+        // ¡¡¡IMPORTANTE!!!
+        // REEMPLAZA ESTE NÚMERO CON TU NÚMERO DE WHATSAPP REAL.
+        // Debe incluir el código de país sin el '+'. Por ejemplo, para Colombia: 573001234567
+        const tuNumeroWhatsapp = '573005722844';
+
+        function generarMensaje() {
+            // Recogemos los valores del formulario
+            const sintoma = document.getElementById('sintoma').value;
+            const tiempo = document.getElementById('tiempo').value;
+            const comio = document.querySelector('input[name="comida"]:checked').value;
+            const infoAdicional = document.getElementById('infoAdicional').value;
+
+            // Construimos el mensaje pre-escrito usando saltos de línea codificados (%0A)
+            const mensaje = [
+                '*Consulta de Triaje Virtual - ClínicaApp* 🐾',
+                '',
+                'Hola, necesito ayuda para mi mascota. Esta es la información preliminar:',
+                '',
+                `*Sintoma Principal:* ${sintoma || 'No especificado'}`,
+                `*Desde cuándo:* ${tiempo || 'No especificado'}`,
+                `*¿Ha comido/bebido?:* ${comio || 'No especificado'}`,
+                '',
+                '*Información Adicional:*',
+                `${infoAdicional || 'Sin información adicional.'}`,
+                '',
+                'Espero su respuesta. Gracias.'
+            ].join('%0A'); // %0A es el código para un salto de línea en una URL
+
+            // Actualizamos el enlace del botón
+            whatsappLink.href = `https://wa.me/${tuNumeroWhatsapp}?text=${mensaje}`;
+        }
+
+        // Llamamos a la función una vez al cargar para que el enlace inicial ya tenga datos
+        generarMensaje();
+
+        // Hacemos que el enlace se actualice en tiempo real cada vez que el usuario cambia una respuesta
+        document.getElementById('triaje-form').addEventListener('input', generarMensaje);
+    });
+    </script>
+</body>
+</html>

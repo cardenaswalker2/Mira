@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Panel de Recepción'}">Panel de Recepción</title>
+
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .sort-link {
+            color: inherit;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .sort-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-calendar-check"></i> Panel de Recepción - Gestión de Citas</h2>
+            </div>
+
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="error-message" th:text="${mensajeError}"></div>
+            <div th:if="${mensajeAdvertencia}" class="warning-message" th:text="${mensajeAdvertencia}"></div>
+
+            <!-- ========= SECCIÓN DE CITAS (PAGINADAS Y ORDENABLES) ========= -->
+            <section class="dashboard-section">
+                <div class="dashboard-header">
+                    <h3>Solicitudes de Cita Pendientes y Confirmadas</h3>
+                </div>
+                <div th:if="${paginaCitas.isEmpty()}" class="info-message">
+                    <p>No hay solicitudes de cita activas en este momento.</p>
+                </div>
+
+                <table th:unless="${paginaCitas.isEmpty()}">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a class="sort-link"
+                                    th:href="@{/recepcion/dashboard(sort='fechaSolicitud,' + ${reverseCitaSortDir})}">
+                                    F. Solicitud <i th:if="${citaSortField == 'fechaSolicitud'}" class="fas"
+                                        th:classappend="${citaSortDir == 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"></i>
+                                </a>
+                            </th>
+                            <th>Usuario</th>
+                            <th>Mascota</th>
+                            <th>Clínica</th>
+                            <th>Fecha Confirmada</th>
+                            <th style="text-align:center;">
+                                <a class="sort-link"
+                                    th:href="@{/recepcion/dashboard(sort='estado,' + ${reverseCitaSortDir})}">
+                                    Estado <i th:if="${citaSortField == 'estado'}" class="fas"
+                                        th:classappend="${citaSortDir == 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"></i>
+                                </a>
+                            </th>
+                            <th style="width:200px; text-align:center;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="dto : ${paginaCitas.content}">
+                            <td data-label="F. Solicitud:"
+                                th:text="${#temporals.format(dto.fechaSolicitud, 'dd/MM/yy HH:mm')}"></td>
+                            <td data-label="Usuario:" th:text="${dto.nombreUsuario ?: 'N/A'}"></td>
+                            <td data-label="Mascota:" th:text="${dto.nombreMascota ?: 'N/A'}"></td>
+                            <td data-label="Clínica:" th:text="${dto.nombreClinica ?: 'N/A'}"></td>
+                            <td data-label="Fecha Confirmada:">
+                                <strong th:if="${dto.fechaHoraConfirmada != null}"
+                                    th:text="${#temporals.format(dto.fechaHoraConfirmada, 'dd/MM/yy HH:mm')}"></strong>
+                                <span th:if="${dto.fechaHoraConfirmada == null}">-</span>
+                            </td>
+                            <td data-label="Estado:" style="text-align:center;"><span th:text="${dto.estado}"
+                                    class="status-badge"
+                                    th:classappend="${'status-' + #strings.toLowerCase(dto.estado)}"></span></td>
+                            <td data-label="Acciones:" class="actions" style="text-align:center;">
+                                <a th:if="${#strings.toLowerCase(dto.estado) == 'solicitada'}"
+                                    th:href="@{/admin/citas/confirmar/{id}(id=${dto.id})}" class="button button-small"
+                                    title="Asignar fecha"><i class="fas fa-check"></i> Confirmar</a>
+                                <a th:if="${#strings.toLowerCase(dto.estado) == 'confirmada'}"
+                                    th:href="@{/admin/visita/registrar/{citaId}(citaId=${dto.id})}"
+                                    class="button button-small" title="Registrar visita"><i
+                                        class="fas fa-notes-medical"></i> Registrar Visita</a>
+                                <form
+                                    th:if="${#strings.toLowerCase(dto.estado) == 'solicitada' || #strings.toLowerCase(dto.estado) == 'confirmada'}"
+                                    th:action="@{/admin/citas/{id}/cancelar(id=${dto.id})}" method="post"
+                                    style="display:inline;"><button type="submit"
+                                        class="button button-danger button-small" title="Cancelar"><i
+                                            class="fas fa-times"></i> Rechazar</button></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div th:if="${paginaCitas.totalPages > 1}" class="pagination-controls"
+                    style="text-align: center; margin-top: 20px;">
+                    <!-- Controles de paginación para citas -->
+                    <a th:if="${paginaCitas.hasPrevious()}"
+                        th:href="@{/recepcion/dashboard(citaPage=${paginaCitas.number - 1}, citaSort=${citaSortField} + ',' + ${citaSortDir})}"
+                        class="button button-secondary button-small">«</a>
+                    <span th:each="i: ${#numbers.sequence(0, paginaCitas.totalPages - 1)}">
+                        <a th:if="${paginaCitas.number != i}"
+                            th:href="@{/recepcion/dashboard(citaPage=${i}, citaSort=${citaSortField} + ',' + ${citaSortDir})}"
+                            class="button button-secondary button-small" th:text="${i + 1}"></a>
+                        <span th:if="${paginaCitas.number == i}" class="button button-small"
+                            style="background-color:#5E72E4; color:white; cursor:default;" th:text="${i + 1}"></span>
+                    </span>
+                    <a th:if="${paginaCitas.hasNext()}"
+                        th:href="@{/recepcion/dashboard(citaPage=${paginaCitas.number + 1}, citaSort=${citaSortField} + ',' + ${citaSortDir})}"
+                        class="button button-secondary button-small">»</a>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+
+</html>

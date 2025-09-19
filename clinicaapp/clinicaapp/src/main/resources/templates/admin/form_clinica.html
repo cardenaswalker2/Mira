@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- El th:with crea una variable temporal para hacer el título dinámico -->
+    <th:block th:with="pageTitle=${clinica.id == null ? 'Crear Nueva Clínica' : 'Editando ' + clinica.nombre}">
+        <title th:text="${pageTitle} + ' - ClínicaApp'"></title>
+    </th:block>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            background-color: var(--bg-light);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        .checkbox-group div {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        .checkbox-group label {
+            font-weight: normal;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 800px; margin: 40px auto;">
+            <div class="dashboard-header">
+                <h2 th:text="${clinica.id == null ? 'Crear Nueva Clínica' : 'Editando Clínica'}"></h2>
+                <a th:href="@{/admin/gestion-clinicas}" class="button button-secondary"><i class="fas fa-arrow-left"></i> Volver a la Lista</a>
+            </div>
+
+            <form th:action="@{/admin/clinicas/guardar}" th:object="${clinica}" method="post">
+                <!-- Si estamos editando, enviamos el ID de forma oculta -->
+                <input type="hidden" th:if="${clinica.id != null}" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label for="nombre">Nombre de la Clínica</label>
+                    <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección Completa</label>
+                    <input type="text" id="direccion" th:field="*{direccion}" class="form-control" />
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="latitud">Latitud</label>
+                        <input type="number" step="any" id="latitud" th:field="*{latitud}" class="form-control" placeholder="Ej: 10.4237"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="longitud">Longitud</label>
+                        <input type="number" step="any" id="longitud" th:field="*{longitud}" class="form-control" placeholder="Ej: -75.5230"/>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="telefono">Teléfono de Contacto</label>
+                        <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="horarioAtencion">Horario de Atención</label>
+                        <input type="text" id="horarioAtencion" th:field="*{horarioAtencion}" class="form-control" placeholder="Ej: Lunes a Sábado: 9 AM - 7 PM"/>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Servicios Ofrecidos</label>
+                    <div class="checkbox-group">
+                        <!-- Iteramos sobre el Enum para crear los checkboxes dinámicamente -->
+                        <!-- Thymeleaf se encarga de marcar los que ya están seleccionados en el objeto 'clinica' -->
+                        <div th:each="servicio : ${T(com.veterinaria.clinicaapp.model.enums.ServicioOfrecido).values()}">
+                            <input type="checkbox" th:id="'servicio-' + ${servicio}"
+                                   th:field="*{serviciosOfrecidos}"
+                                   th:value="${servicio.displayName}" />
+                            <label th:for="'servicio-' + ${servicio}" th:text="${servicio.displayName}"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button" th:text="${clinica.id == null ? 'Crear Clínica' : 'Guardar Cambios'}"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

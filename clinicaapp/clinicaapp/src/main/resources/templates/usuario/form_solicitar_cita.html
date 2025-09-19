@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Solicitar Cita'}">Solicitar Cita</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .summary-card {
+            background-color: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .summary-card h4 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        .summary-card p {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content form-container" style="max-width: 700px; margin: 40px auto;">
+            <div class="dashboard-header">
+                <h2><i class="far fa-calendar-plus"></i> Solicitar Nueva Cita</h2>
+                <a th:href="@{/buscar}" class="button button-secondary">Cambiar Clínica</a>
+            </div>
+            
+            <!-- Resumen de la Clínica Seleccionada -->
+            <div class="summary-card">
+                <h4><i class="fas fa-clinic-medical"></i> Clínica Seleccionada</h4>
+                <p><strong>Nombre:</strong> <span th:text="${clinica.nombre}"></span></p>
+                <p><strong>Dirección:</strong> <span th:text="${clinica.direccion ?: 'No especificada'}"></span></p>
+            </div>
+
+            <!-- Mensaje si el usuario no tiene mascotas -->
+            <div th:if="${#lists.isEmpty(misMascotas)}" class="info-message">
+                <p>
+                    <i class="fas fa-exclamation-triangle" style="margin-right: 10px;"></i>
+                    Para solicitar una cita, primero debes registrar a tu mascota.
+                </p>
+                <a th:href="@{/usuario/mascotas}" class="button" style="margin-top: 1rem;">Añadir Mascota</a>
+            </div>
+
+            <!-- Formulario de Solicitud (solo se muestra si tiene mascotas) -->
+            <form th:unless="${#lists.isEmpty(misMascotas)}" th:action="@{/usuario/cita/guardar}" th:object="${cita}" method="post">
+                <input type="hidden" th:field="*{clinicaId}" />
+
+                <div class="form-group">
+                    <label for="mascotaId">¿Para qué mascota es la cita?</label>
+                    <select id="mascotaId" th:field="*{mascotaId}" class="form-control" required>
+                        <option value="">-- Elige una de tus mascotas --</option>
+                        <option th:each="mascota : ${misMascotas}"
+                                th:value="${mascota.id}"
+                                th:text="${mascota.nombre} + ' (' + ${mascota.especie} + ')'"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="motivo">Motivo Principal de la Visita:</label>
+                    <textarea id="motivo" th:field="*{motivo}" class="form-control" rows="4" required placeholder="Ej: Vacunación anual, revisión general, consulta por cojera, etc."></textarea>
+                    <small style="color: var(--text-muted); font-size: 0.8em; margin-top: 5px; display: block;">
+                        Proporcionar un motivo claro ayudará a la clínica a prepararse mejor.
+                    </small>
+                </div>
+                
+                <div class="info-message" style="margin-top: 25px;"> 
+                     <i class="fas fa-info-circle" style="margin-right: 10px;"></i>
+                    <div>
+                        <strong>Nota Importante:</strong> Esta es una solicitud de cita. La fecha y hora exactas serán confirmadas por la clínica o recepcionista después de revisar su disponibilidad.
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button">Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            /* Definimos el contenido del pie de página */
+            @bottom-center {
+                content: "Página " counter(page) " de " counter(pages);
+                font-size: 9px;
+                color: #888;
+            }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            color: #333;
+        }
+        .cover-page {
+            text-align: center;
+            page-break-after: always; /* Fuerza un salto de página después de la portada */
+        }
+        .cover-page .logo {
+            font-size: 36px;
+            font-weight: bold;
+            color: #5E72E4;
+            margin-top: 4cm;
+        }
+        .cover-page h1 {
+            font-size: 28px;
+            color: #32325d;
+            margin-top: 1cm;
+            border-bottom: 2px solid #5E72E4;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        .cover-page .date-range {
+            font-size: 16px;
+            color: #525f7f;
+            margin-top: 0.5cm;
+        }
+        .cover-page .generated-date {
+            position: absolute;
+            bottom: 2cm;
+            left: 0;
+            right: 0;
+            font-size: 10px;
+            color: #8898aa;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background-color: #f6f9fc;
+            border: 1px solid #e9ecef;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .summary-card .title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #8898aa;
+            text-transform: uppercase;
+        }
+        .summary-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #32325d;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: #32325d;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+        }
+        .report-table th, .report-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .report-table th {
+            background-color: #f6f9fc;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- PORTADA DEL REPORTE -->
+    <div class="cover-page">
+        <div class="logo">ClínicaApp</div>
+        <h1>Reporte de Actividad</h1>
+        <div class="date-range">
+            <p>
+                Periodo del <strong th:text="${#temporals.format(fechaInicio, 'dd MMMM yyyy')}"></strong>
+                al <strong th:text="${#temporals.format(fechaFin, 'dd MMMM yyyy')}"></strong>
+            </p>
+        </div>
+        <div class="generated-date">
+            Reporte generado el <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}"></span>
+        </div>
+    </div>
+
+    <!-- RESUMEN EJECUTIVO -->
+    <h2 class="section-title">Resumen Ejecutivo</h2>
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="title">Nuevos Usuarios Registrados</div>
+            <div class="value" th:text="${#lists.size(usuarios)}"></div>
+        </div>
+        <div class="summary-card">
+            <div class="title">Citas Solicitadas</div>
+            <div class="value" th:text="${#lists.size(citas)}"></div>
+        </div>
+    </div>
+
+    <!-- DETALLE DE NUEVOS USUARIOS -->
+    <h3 class="section-title">Detalle de Nuevos Usuarios</h3>
+    <div th:if="${#lists.isEmpty(usuarios)}"><p>No se registraron nuevos usuarios en este periodo.</p></div>
+    <table class="report-table" th:unless="${#lists.isEmpty(usuarios)}">
+        <thead>
+            <tr>
+                <th>Fecha de Registro</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="usuario : ${usuarios}">
+                <td th:text="${#temporals.format(usuario.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${usuario.nombre}"></td>
+                <td th:text="${usuario.correo}"></td>
+                <td th:text="${usuario.telefono ?: '-'}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- DETALLE DE CITAS SOLICITADAS -->
+    <h3 class="section-title">Detalle de Citas Solicitadas</h3>
+    <div th:if="${#lists.isEmpty(citas)}"><p>No se solicitaron citas en este periodo.</p></div>
+    <table class="report-table" th:unless="${#lists.isEmpty(citas)}">
+        <thead>
+            <tr>
+                <th>Fecha de Solicitud</th>
+                <th>ID Cita</th>
+                <th>ID Usuario</th>
+                <th>ID Mascota</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="cita : ${citas}">
+                <td th:text="${#temporals.format(cita.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${cita.id}"></td>
+                <td th:text="${cita.usuarioId}"></td>
+                <td th:text="${cita.mascotaId}"></td>
+                <td th:text="${cita.estado}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>

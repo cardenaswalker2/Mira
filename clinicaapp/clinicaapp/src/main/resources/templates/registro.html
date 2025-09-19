@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta - ClínicaApp</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos específicos para la página de registro */
+        body.register-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            background-color: var(--bg-light);
+        }
+        .register-container {
+            max-width: 500px;
+            width: 100%;
+            padding: 3rem;
+            background-color: var(--bg-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+        }
+        .register-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .register-header h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: 2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        .register-header p {
+            color: var(--text-muted);
+        }
+        .form-actions button {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .extra-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .error-field-message {
+            color: var(--color-danger);
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body class="register-page">
+
+    <div class="register-container">
+        <div class="register-header">
+            <h2>Crea tu Cuenta Gratuita</h2>
+            <p>Únete a nuestra comunidad y empieza a gestionar la salud de tus mascotas hoy mismo.</p>
+        </div>
+
+        <!-- Mensaje de éxito global (si se redirige con ?exito) -->
+        <div th:if="${param.exito}" class="success-message">
+            ¡Registro exitoso! Ya puedes <a th:href="@{/login}">iniciar sesión</a>.
+        </div>
+
+        <!-- Formulario de Registro -->
+        <form th:action="@{/registro}" th:object="${usuario}" method="post" novalidate>
+            
+            <div class="form-group">
+                <label for="nombre">Nombre Completo</label>
+                <input type="text" id="nombre" th:field="*{nombre}" class="form-control" placeholder="Ej: Carlos Vives" required/>
+                <p th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="error-field-message"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="correo">Correo Electrónico</label>
+                <input type="email" id="correo" th:field="*{correo}" class="form-control" placeholder="tu.correo@ejemplo.com" required/>
+                <!-- Mensaje de error específico para el campo 'correo' -->
+                <p th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="error-field-message"></p>
+            </div>
+            
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" th:field="*{contrasena}" class="form-control" placeholder="Mínimo 8 caracteres" required/>
+                <p th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}" class="error-field-message"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono (con indicativo de país)</label>
+                <input type="tel" id="telefono" th:field="*{telefono}" class="form-control" placeholder="Ej: +573001234567" required/>
+                <p th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="error-field-message"></p>
+            </div>
+            
+            <!-- Nota: Los campos de latitud y longitud los puede rellenar el usuario después en "Editar Perfil" -->
+            
+            <div class="form-actions">
+                <button type="submit" class="button">Crear Mi Cuenta</button>
+            </div>
+        </form>
+
+        <div class="extra-links">
+            <p>¿Ya tienes una cuenta? <a th:href="@{/login}">Inicia sesión aquí</a></p>
+            <p style="margin-top: 0.5rem;"><a th:href="@{/}">Volver a la página de inicio</a></p>
+        </div>
+    </div>
+
+</body>
+</html>

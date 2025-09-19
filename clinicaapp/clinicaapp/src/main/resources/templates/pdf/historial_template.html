@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #5E72E4;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header .clinic-info h1 {
+            color: #32325d;
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .clinic-info p {
+            margin: 2px 0;
+            font-size: 10px;
+            color: #525f7f;
+        }
+        .header .logo {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            color: #5E72E4;
+        }
+        
+        .section-title {
+            background-color: #5E72E4;
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .details-table td {
+            border: 1px solid #e9ecef;
+            padding: 9px;
+            vertical-align: top;
+        }
+        .details-table .label {
+            font-weight: bold;
+            background-color: #f6f9fc;
+            width: 25%;
+        }
+
+        .content-block {
+            background-color: #f6f9fc;
+            border: 1px solid #e9ecef;
+            padding: 12px;
+            border-radius: 4px;
+            white-space: pre-wrap; /* Mantiene saltos de línea y espacios */
+            min-height: 30px;
+        }
+        .content-block strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: -40px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 9px;
+            color: #8898aa;
+            border-top: 1px solid #e9ecef;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="clinic-info">
+            <h1 th:text="${clinica?.nombre ?: 'Clínica no especificada'}"></h1>
+            <p th:text="${clinica?.direccion ?: ''}"></p>
+            <p th:text="'Tel: ' + ${clinica?.telefono ?: ''}"></p>
+        </div>
+        <div class="logo">
+            ClínicaApp
+        </div>
+    </div>
+
+    <div class="section-title">Datos del Paciente y Visita</div>
+    <table class="details-table">
+        <tr>
+            <td class="label">Paciente</td>
+            <td th:text="${mascota?.nombre ?: 'N/A'}"></td>
+            <td class="label">Fecha de la Visita</td>
+            <td th:text="${visita.fechaVisita != null ? #temporals.format(visita.fechaVisita, 'dd MMMM yyyy') : 'N/A'}"></td>
+        </tr>
+        <tr>
+            <td class="label">Especie / Raza</td>
+            <td th:text="${(mascota?.especie ?: 'N/A') + ' / ' + (mascota?.raza ?: 'N/A')}"></td>
+            <td class="label">Fecha de Nacimiento</td>
+            <td th:text="${mascota.fechaNacimiento != null ? #temporals.format(mascota.fechaNacimiento, 'dd/MM/yyyy') : 'N/A'}"></td>
+        </tr>
+        <tr>
+            <td class="label">Propietario</td>
+            <td th:text="${propietario?.nombre ?: 'N/A'}"></td>
+            <td class="label">ID de Visita</td>
+            <td th:text="${visita.id}"></td>
+        </tr>
+    </table>
+
+    <div class="section-title">Examen Clínico y Diagnóstico</div>
+    <div class="content-block">
+        <strong>Motivo de la Consulta:</strong>
+        <span th:text="${visita.motivoConsulta ?: 'No especificado.'}"></span>
+    </div>
+    <div class="grid-2-col" style="margin-top: 15px;">
+        <div class="content-block"><strong>Peso:</strong> <span th:text="${visita.pesoKg != null ? visita.pesoKg + ' Kg' : 'No registrado.'}"></span></div>
+        <div class="content-block"><strong>Temperatura:</strong> <span th:text="${visita.temperaturaC != null ? visita.temperaturaC + ' °C' : 'No registrada.'}"></span></div>
+    </div>
+    <div class="content-block" style="margin-top: 15px;">
+        <strong>Diagnóstico Clínico:</strong>
+        <span th:text="${visita.diagnostico ?: 'Sin diagnóstico registrado.'}"></span>
+    </div>
+
+    <div class="section-title">Plan de Tratamiento</div>
+    <div class="content-block">
+        <strong>Tratamiento Realizado en Clínica:</strong>
+        <span th:text="${visita.tratamientoRealizado ?: 'Ninguno.'}"></span>
+    </div>
+    <div class="content-block" style="margin-top: 15px;">
+        <strong>Medicamentos Prescritos (para casa):</strong>
+        <span th:text="${visita.medicamentosPrescritos ?: 'Ninguno.'}"></span>
+    </div>
+
+    <div class="section-title">Indicaciones y Seguimiento</div>
+    <div class="content-block">
+        <strong>Notas para el Propietario:</strong>
+        <span th:text="${visita.notasAdicionales ?: 'Seguir indicaciones verbales.'}"></span>
+    </div>
+     <div class="content-block" style="margin-top: 15px;">
+        <strong>Próxima Cita Recomendada:</strong>
+        <span th:text="${visita.proximaCitaRecomendada != null ? #temporals.format(visita.proximaCitaRecomendada, 'dd MMMM yyyy') : 'Según sea necesario.'}"></span>
+    </div>
+
+    <div class="footer">
+        Este documento es un registro de la atención proporcionada y es de carácter confidencial.
+        <br/>
+        Generado por ClínicaApp &copy; 2025
+    </div>
+</body>
+</html>

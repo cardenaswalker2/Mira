@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Mis Citas'}">Mis Citas</title>
+    
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .citas-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }
+        .cita-card {
+            background-color: var(--bg-white); border: 1px solid var(--border-color);
+            border-left-width: 5px; border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-sm); padding: 1.5rem;
+            display: flex; flex-direction: column;
+        }
+        .cita-card.status-solicitada { border-left-color: var(--c-warning); }
+        .cita-card.status-confirmada { border-left-color: var(--c-success); }
+        .cita-card.status-completada { border-left-color: var(--c-secondary); }
+        .cita-card.status-cancelada { border-left-color: var(--c-danger); }
+        .cita-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+        .cita-header h4 { margin: 0; font-size: 1.2rem; }
+        .cita-body { flex-grow: 1; }
+        .cita-body p { margin-bottom: 0.75rem; display: flex; align-items: center; gap: 10px; }
+        .cita-body .icon { color: var(--text-muted); width: 20px; text-align: center; }
+        .cita-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: right; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="far fa-calendar-alt"></i> Mis Solicitudes de Cita</h2>
+                <a th:href="@{/buscar}" class="button"><i class="fas fa-plus-circle"></i> Solicitar Nueva Cita</a>
+            </div>
+            
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+
+            <div th:if="${#lists.isEmpty(misCitas)}" class="info-message">
+                <p>Aún no has realizado ninguna solicitud de cita. Puedes <a th:href="@{/buscar}">buscar una clínica</a> para empezar.</p>
+            </div>
+
+            <!-- Contenedor de Tarjetas de Cita -->
+            <div class="citas-container" th:unless="${#lists.isEmpty(misCitas)}">
+                
+                <!-- ================================================================ -->
+                <!-- BUCLE Y ACCESO A DATOS CORREGIDO                                 -->
+                <!-- ================================================================ -->
+                <div th:each="cita : ${misCitas}" 
+                     class="cita-card"
+                     th:classappend="'status-' + ${#strings.toLowerCase(cita.estado)}">
+                    
+                    <div class="cita-header">
+                        <h4>Resumen de la Cita</h4>
+                        <span th:text="${cita.estado}" class="status-badge"
+                              th:classappend="${'status-' + #strings.toLowerCase(cita.estado)}">
+                        </span>
+                    </div>
+
+                    <div class="cita-body">
+                        <p th:if="${cita.fechaHoraConfirmada != null}">
+                            <i class="fas fa-calendar-check icon"></i>
+                            <strong>Fecha Confirmada: <span th:text="${#temporals.format(cita.fechaHoraConfirmada, 'dd MMM yyyy, hh:mm a')}"></span></strong>
+                        </p>
+                        <p>
+                            <i class="fas fa-clinic-medical icon"></i>
+                            <span th:text="${cita.nombreClinica ?: 'Clínica no disponible'}"></span>
+                        </p>
+                        <p>
+                            <i class="fas fa-paw icon"></i>
+                            <span th:text="${cita.nombreMascota ?: 'Mascota no disponible'}"></span>
+                        </p>
+                        <p>
+                            <i class="fas fa-comment-medical icon"></i>
+                            <span th:text="${cita.motivo}"></span>
+                        </p>
+                         <p style="font-size: 0.8em;">
+                            <i class="far fa-clock icon"></i>
+                            Solicitada el <span th:text="${#temporals.format(cita.fechaSolicitud, 'dd/MM/yyyy')}"></span>
+                        </p>
+                    </div>
+
+                    <div class="cita-footer">
+                        <!-- Botón para dejar reseña, ahora necesita el ID de la clínica del DTO -->
+                        <!-- Para esto, necesitamos añadir el clinicaId al CitaDTO -->
+                        <span th:if="${#strings.toLowerCase(cita.estado) == 'completada'}">
+                           <!-- <a th:href="@{/usuario/clinica/{id}/escribir-resena(id=${cita.clinicaId})}" ...> -->
+                           <p style="font-style: italic; font-size: 0.9em; color: var(--text-muted);">Puedes dejar una reseña en el perfil de la clínica.</p>
+                        </span>
+                        <span th:unless="${#strings.toLowerCase(cita.estado) == 'completada'}" style="font-style: italic; font-size: 0.9em; color: var(--text-muted);">
+                           No hay acciones disponibles.
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Pago Exitoso! - ClínicaApp</title>
+    <link rel="icon" th:href="@{/img/favicon.png}" type="image/png">
+    
+    <!-- CSS de tu aplicación principal -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Iconos y Fuentes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos específicos para la página de éxito */
+        body.success-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-light);
+        }
+        .success-container {
+            max-width: 600px;
+            width: 100%;
+            padding: 3rem;
+            background-color: var(--bg-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 5rem;
+            color: var(--color-success);
+            margin-bottom: 1.5rem;
+            animation: bounceIn 0.8s ease;
+        }
+        .success-container h1 {
+            font-family: 'Roboto', sans-serif;
+            font-size: 2.2rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+        .success-container p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+        .success-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="success-page">
+
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1>¡Pago Realizado con Éxito!</h1>
+        <p>
+            Hemos recibido tu pago correctamente. Gracias por tu confianza.
+            <br>
+            Puedes ver la factura actualizada en tu panel de "Mis Pagos".
+        </p>
+        
+        <div class="success-actions">
+            <a th:href="@{/usuario/pagos}" class="button">
+                <i class="fas fa-file-invoice-dollar"></i> Ir a Mis Pagos
+            </a>
+            <a th:href="@{/usuario/dashboard}" class="button button-secondary">
+                <i class="fas fa-home"></i> Volver a Mi Panel
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

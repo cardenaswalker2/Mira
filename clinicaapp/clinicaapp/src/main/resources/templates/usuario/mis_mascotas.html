@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Mis Mascotas'}">Mis Mascotas</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        .page-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr; /* Columna del form con ancho fijo */
+            gap: 2.5rem;
+        }
+        .form-container {
+            padding: 2rem;
+            background: #f9fafb;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        .pets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .pet-card {
+            background-color: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-sm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all var(--transition);
+        }
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-lg);
+        }
+        .pet-card-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+        .pet-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .pet-card-icon { font-size: 2.5rem; color: var(--c-primary); }
+        .pet-card-name { font-size: 1.3rem; margin: 0; }
+        .pet-card-breed { color: var(--text-muted); margin: 0.25rem 0 1rem 0; }
+        .pet-card-footer {
+            background-color: var(--bg-light);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 992px) {
+            .page-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-paw"></i> Mis Mascotas</h2>
+                <a th:href="@{/usuario/dashboard}" class="button button-secondary">Volver a Mi Panel</a>
+            </div>
+            
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+
+            <div class="page-grid">
+                <!-- Columna 1: Formulario para Añadir Mascota -->
+                <div class="form-container">
+                    <h4>Añadir Nueva Mascota</h4>
+                    <form th:action="@{/usuario/mascotas/guardar}" th:object="${nuevaMascota}" method="post">
+                        <div class="form-group">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" id="nombre" th:field="*{nombre}" class="form-control" required/>
+                        </div>
+                        <div class="form-group">
+                            <label for="especieSelect">Especie</label>
+                            <select id="especieSelect" th:field="*{especie}" class="form-control" required>
+                                <option value="">-- Selecciona --</option>
+                                <option th:each="e : ${T(com.veterinaria.clinicaapp.model.enums.Especie).values()}" th:value="${e.displayName}" th:text="${e.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="razaSelect">Raza</label>
+                            <select id="razaSelect" th:field="*{raza}" class="form-control" required>
+                                <option value="">-- Elige una especie primero --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaNacimiento">Fecha de Nacimiento</label>
+                            <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" class="form-control"/>
+                        </div>
+                        <button type="submit" class="button" style="width: 100%;">
+                            <i class="fas fa-plus-circle"></i> Añadir Mascota
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Columna 2: Cuadrícula con Mascotas Registradas -->
+                <div>
+                    <h4>Mascotas Registradas</h4>
+                    <div th:if="${#lists.isEmpty(mascotas)}" class="info-message">
+                        <p>Aún no has registrado ninguna mascota. ¡Añade la primera con el formulario de la izquierda!</p>
+                    </div>
+                    <div class="pets-grid" th:unless="${#lists.isEmpty(mascotas)}">
+                        <div th:each="mascota : ${mascotas}" class="pet-card">
+                            <div class="pet-card-body">
+                                <div class="pet-card-header">
+                                    <div class="pet-card-icon">
+                                        <i th:class="${#strings.equalsIgnoreCase(mascota.especie, 'Perro')} ? 'fas fa-dog' : 'fas fa-cat'"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="pet-card-name" th:text="${mascota.nombre}"></h3>
+                                        <p class="pet-card-breed" th:text="${mascota.raza}"></p>
+                                    </div>
+                                </div>
+                                <p th:if="${mascota.fechaNacimiento != null}">
+                                    <strong>Nacimiento:</strong> <span th:text="${#temporals.format(mascota.fechaNacimiento, 'dd MMMM yyyy')}"></span>
+                                </p>
+                            </div>
+                            <div class="pet-card-footer">
+                                <a th:href="@{/usuario/mascota/{id}/historial(id=${mascota.id})}" class="button button-small" title="Historial Clínico"><i class="fas fa-file-medical-alt"></i> Historial</a>
+                                <a th:href="@{/usuario/mascotas/editar/{id}(id=${mascota.id})}" class="button button-secondary button-small" title="Editar"><i class="fas fa-edit"></i></a>
+                                <form th:action="@{/usuario/mascotas/eliminar/{id}(id=${mascota.id})}" method="post" style="display:inline;" th:attr="data-confirm-message='¿Estás seguro de eliminar a ' + ${mascota.nombre} + '?'" onsubmit="return confirm(this.getAttribute('data-confirm-message'))">
+                                    <button type="submit" class="button button-danger button-small" title="Eliminar"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+    
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Leemos los datos de los scripts JSON
+    const razasPerro = JSON.parse(document.getElementById('razas-perro-data').textContent);
+    const razasGato = JSON.parse(document.getElementById('razas-gato-data').textContent);
+    
+    const especieSelect = document.getElementById('especieSelect');
+    const razaSelect = document.getElementById('razaSelect');
+
+    function actualizarRazas() {
+        const especieSeleccionada = especieSelect.value;
+        razaSelect.innerHTML = '<option value="">-- Selecciona una raza --</option>';
+        let razasAMostrar = [];
+
+        if (especieSeleccionada === 'Perro') {
+            razasAMostrar = razasPerro;
+        } else if (especieSeleccionada === 'Gato') {
+            razasAMostrar = razasGato;
+        }
+        
+        razasAMostrar.forEach(raza => {
+            const option = document.createElement('option');
+            // Los enums serializados a JSON tienen la propiedad 'displayName'
+            option.value = raza.displayName;
+            option.textContent = raza.displayName;
+            razaSelect.appendChild(option);
+        });
+    }
+
+    especieSelect.addEventListener('change', actualizarRazas);
+});
+</script>
+</body>
+</html>

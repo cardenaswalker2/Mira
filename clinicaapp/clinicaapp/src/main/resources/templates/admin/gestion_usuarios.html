@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle ?: 'Gestión de Usuarios'}">Gestión de Usuarios</title>
+    
+    <!-- Metas y Links del Fragmento de Header -->
+    <div th:replace="~{fragments/header :: header-metas}"></div>
+    
+    <!-- Iconos y CSS Adicional -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: navbar}"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-users-cog"></i> Gestión de Usuarios de la Plataforma</h2>
+                <a th:href="@{/admin/dashboard}" class="button button-secondary">Volver al Dashboard</a>
+            </div>
+
+            <div th:if="${mensajeExito}" class="success-message" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="error-message" th:text="${mensajeError}"></div>
+            
+            <div th:if="${#lists.isEmpty(usuarios)}" class="info-message">
+                <p>No hay usuarios registrados en la plataforma (además de ti).</p>
+            </div>
+
+            <table th:unless="${#lists.isEmpty(usuarios)}">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Rol Actual</th>
+                        <th style="text-align:center;">Estado</th>
+                        <th style="text-align:center;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="usuario : ${usuarios}">
+                        <td data-label="Nombre:" th:text="${usuario.nombre}"></td>
+                        <td data-label="Correo:" th:text="${usuario.correo}"></td>
+                        <td data-label="Teléfono:" th:text="${usuario.telefono ?: '-'}"></td>
+                        <td data-label="Rol:" th:text="${#strings.replace(usuario.rol, 'ROLE_', '')}"></td>
+                        <td data-label="Estado:" style="text-align:center;">
+                            <span th:text="${usuario.activo ? 'Activo' : 'Inactivo'}"
+                                  class="status-badge"
+                                  th:classappend="${usuario.activo ? 'status-confirmada' : 'status-cancelada'}">
+                            </span>
+                        </td>
+                        <td data-label="Acciones:" class="actions" style="text-align:center;">
+                            <!-- El admin no puede modificar su propia cuenta desde aquí -->
+                            <div th:if="${#authentication.name != usuario.correo}">
+                                <!-- Formulario para Activar/Desactivar -->
+                                <form th:action="@{/admin/usuarios/cambiar-estado/{id}(id=${usuario.id})}" method="post" style="display:inline;">
+                                    <button type="submit" class="button button-small"
+                                            th:classappend="${usuario.activo ? 'button-danger' : 'button-secondary'}"
+                                            th:title="${usuario.activo ? 'Desactivar cuenta' : 'Activar cuenta'}">
+                                        <i th:class="${usuario.activo ? 'fas fa-user-slash' : 'fas fa-user-check'}"></i>
+                                    </button>
+                                </form>
+
+                                <!-- Formulario para Cambiar Rol -->
+                                <form th:action="@{/admin/usuarios/cambiar-rol/{id}(id=${usuario.id})}" method="post" style="display:inline;">
+                                    <!-- Este input oculto decide a qué rol se cambiará -->
+                                    <input type="hidden" name="rol" th:value="${usuario.rol.name() == 'ROLE_USER' ? 'ADMIN' : 'USER'}" />
+                                    <button type="submit" class="button button-secondary button-small"
+                                            th:title="${usuario.rol.name() == 'ROLE_USER' ? 'Promover a Admin' : 'Degradar a Usuario'}">
+                                        <i th:class="${usuario.rol.name() == 'ROLE_USER' ? 'fas fa-user-shield' : 'fas fa-user'}"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <!-- Mensaje para la fila del admin actual -->
+                            <div th:if="${#authentication.name == usuario.correo}">
+                                <span class="info-message" style="padding: 5px 10px; font-size: 0.8em; margin:0;">(Tu Cuenta)</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer-pro}"></div>
+</body>
+</html>

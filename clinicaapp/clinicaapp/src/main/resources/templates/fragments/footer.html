@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- ================================================================ -->
+    <!-- FOOTER PROFESIONAL INSPIRADO EN DOCTORALIA                       -->
+    <!-- ================================================================ -->
+    <footer class="footer-pro" th:fragment="footer-pro">
+        <div class="container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.5rem;">
+            
+            <!-- Columna 1: Sobre Nosotros -->
+            <div>
+                <h4>ClínicaApp</h4>
+                <p style="font-size: 0.9rem; line-height: 1.8;">
+                    La plataforma líder que conecta a dueños de mascotas con los mejores profesionales veterinarios en Cartagena.
+                    Simplificamos el cuidado de tu mejor amigo.
+                </p>
+            </div>
+
+            <!-- Columna 2: Para Dueños de Mascotas -->
+            <div>
+                <h4>Para Dueños</h4>
+                <ul>
+                    <li><a th:href="@{/buscar}">Buscar Clínicas y Veterinarios</a></li>
+                    <li><a th:href="@{/oficina-virtual}">Oficina Virtual</a></li>
+                    <li><a th:href="@{/registro}">Crear Cuenta</a></li>
+                    <li><a th:href="@{/login}">Iniciar Sesión</a></li>
+                    <li><a href="#faq">Preguntas Frecuentes</a></li>
+                </ul>
+            </div>
+
+            <!-- Columna 3: Para Clínicas -->
+            <div>
+                <h4>Para Clínicas</h4>
+                <ul>
+                    <li><a href="#">Únete a nuestra red</a></li>
+                    <li><a href="#">Software de gestión</a></li>
+                    <li><a href="#">Beneficios para profesionales</a></li>
+                    <li><a href="#">Contacto para socios</a></li>
+                </ul>
+            </div>
+
+            <!-- Columna 4: Legal y Contacto -->
+            <div>
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Términos y Condiciones</a></li>
+                    <li><a href="#">Política de Privacidad de Datos</a></li>
+                    <li><a href="#">Política de Cookies</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Línea inferior del footer con copyright -->
+        <div class="container" style="text-align: center; margin-top: 40px; border-top: 1px solid #2c3e50; padding-top: 30px; padding-bottom: 0;">
+            <p>&copy; <span th:text="${#dates.year(#dates.createNow())}"></span> ClínicaApp. Un proyecto con ❤️ para nuestras mascotas.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
